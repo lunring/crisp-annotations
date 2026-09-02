@@ -338,7 +338,7 @@ describe("annotation outline lifecycle", () => {
     const plugin = new CrispAnnotationsPlugin(app, manifest);
     plugin.app = app;
     plugin.manifest = manifest;
-    vi.spyOn(plugin, "ensureLicenseActivated").mockResolvedValue(true);
+    
     const openModal = vi.spyOn(AnnotationModal.prototype, "open");
     const writeText = vi.fn(async () => {});
     Object.defineProperty(navigator, "clipboard", {
@@ -490,7 +490,7 @@ describe("annotation outline lifecycle", () => {
     const plugin = new CrispAnnotationsPlugin(app, manifest);
     plugin.app = app;
     plugin.manifest = manifest;
-    vi.spyOn(plugin, "ensureLicenseActivated").mockResolvedValue(true);
+    
     const openModal = vi.spyOn(AnnotationModal.prototype, "open");
     await plugin.onload();
 

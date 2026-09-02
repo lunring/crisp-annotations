@@ -1908,6 +1908,17 @@ body.is-mobile .crisp-ann-block--space-top {
     opacity: 1;
   }
 
+  /* Inline (non-margin) annotation labels: pull them out of absolute
+     positioning and flow them below the highlighted text so they do not
+     overlap following body lines in PDF/print output. */
+  .crisp-ann__label:not(.crisp-ann-margin-item) {
+    position: relative !important;
+    display: block;
+    width: max-content;
+    margin: 3px 0 2px 6px;
+    transform: none !important;
+  }
+
   body[data-crisp-ann-recall="true"] .crisp-ann__label,
   .crisp-ann__label.is-masked,
   .crisp-ann__label.is-revealed {
