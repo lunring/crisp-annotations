@@ -1,0 +1,31 @@
+styles.css
+  s_f6c69d3e6284a1::t_bd159c1d200679 1866-1876
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.2",
+  "base_commit_sha": "7305b667c0c33c7a3f7d0dd5bb19a5fbd31b6d60",
+  "prompts": {},
+  "sessions": {
+    "s_f6c69d3e6284a1": {
+      "agent_id": {
+        "tool": "trae",
+        "id": "6a7d7306c2d199ba582964eb",
+        "model": "DeepSeek-V4-Pro-Official__dev"
+      },
+      "human_author": "lunring <lunring@users.noreply.github.com>",
+      "custom_attributes": {
+        "external_session_id": "6a7d7306c2d199ba582964eb",
+        "client_type": "ide",
+        "session_id": "6a7d7306c2d199ba582964eb",
+        "source_scene": "agent",
+        "tool_use_id": "6a97839ee3f3d7dce0b6c760",
+        "tool_name": "Edit",
+        "display_model_name": "DeepSeek-V4-Pro 正式版",
+        "operation_id": "6a97839ee3f3d7dce0b6c760",
+        "edit_kind": "file_edit",
+        "runtime_client": "trae-tob-git-ai"
+      }
+    }
+  }
+}
