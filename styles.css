@@ -51,10 +51,6 @@
   box-decoration-break: slice;
   border-radius: 3px;
   background: var(--crisp-ann-mark) !important;
-  box-shadow:
-    -0.3em 0 0 0 var(--crisp-ann-mark),
-    0.3em 0 0 0 var(--crisp-ann-mark);
-  padding: 0 0.05em !important;
   color: inherit !important;
 }
 
@@ -344,13 +340,16 @@ body[data-crisp-ann-recall="true"] .crisp-ann__label.is-revealed {
 .crisp-ann-margin-sizer {
   position: relative;
   overflow: visible;
+  /* 自成层叠上下文：连接线的 z-index: -1 只沉到本容器内的文字下面，不会被外层背景盖住 */
+  isolation: isolate;
 }
 
 .crisp-ann-margin-connectors {
   position: absolute;
   top: 0;
   left: 0;
-  z-index: 3;
+  /* 衬在正文文字下面：线可以穿过文字，但不遮住字形 */
+  z-index: -1;
   width: 1px;
   height: 1px;
   overflow: visible;
@@ -382,6 +381,11 @@ body[data-crisp-ann-recall="true"] .crisp-ann__label.is-revealed {
   display: none;
 }
 
+/* 页边模式下不创建层叠上下文，连接线的 z-index: -1 才能落到正文文字之下 */
+.crisp-ann.crisp-ann--margin {
+  z-index: auto;
+}
+
 .crisp-ann-margin-connector {
   color: var(--crisp-ann-color);
 }
@@ -397,11 +401,7 @@ body[data-crisp-ann-recall="true"] .crisp-ann__label.is-revealed {
 }
 
 .crisp-ann-margin-connector__shaft {
-  opacity: 0.66;
-}
-
-.crisp-ann-margin-connector__head {
-  opacity: 0.92;
+  opacity: 0.5;
 }
 
 .crisp-ann-margin-connector--dashed .crisp-ann-margin-connector__shaft {
@@ -1902,6 +1902,9 @@ body.is-mobile .crisp-ann-block--space-top {
   .crisp-ann {
     --crisp-ann-mark: color-mix(in srgb, var(--crisp-ann-color) 10%, transparent);
     --crisp-ann-rotate: 0deg;
+    /* 打印时标签改为随文流排布，行内推开用的外边距不再需要 */
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
   }
 
   .crisp-ann__label {

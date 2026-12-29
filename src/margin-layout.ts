@@ -84,6 +84,17 @@ const SETTLE_DELAY_MS = 120;
 const BLOCK_SELECTOR = "p, li, td, th, blockquote";
 const SPACE_TOP_CLASS = "crisp-ann-block--space-top";
 const SPACE_BOTTOM_CLASS = "crisp-ann-block--space-bottom";
+const MIN_NOTE_WIDTH = 130;
+const INLINE_PUSH_GAP = 4;
+
+/**
+ * 页边空间不足时按可用宽度收缩标注，而不是整体回落到行内（行内标签会压住正文）。
+ * 返回 null 表示这一侧放不下最小宽度的标注。
+ */
+function fitNoteWidth(available: number, configured: number): number | null {
+  const width = Math.min(configured, Math.floor(available - MIN_CONNECTOR_SPACE));
+  return width >= MIN_NOTE_WIDTH ? width : null;
+}
 
 function preferredSide(place: string): MarginSide | null {
   if (place.includes("left")) {
@@ -299,15 +310,6 @@ export function buildMarginConnectorPath(input: MarginConnectorInput): string {
   ].join(" ");
 }
 
-function buildMarginArrowHead(side: MarginSide, target: ConnectorPoint): string {
-  const direction = side === "left" ? -1 : 1;
-  return [
-    `M${format(target.x + direction * 10)} ${format(target.y - 6)}`,
-    `L${point(target)}`,
-    `L${format(target.x + direction * 10)} ${format(target.y + 6)}`,
-  ].join(" ");
-}
-
 function annotationPlace(wrapper: HTMLElement): AnnotationPlace {
   return ANNOTATION_PLACES.find((place) => (
     wrapper.classList.contains(`crisp-ann--${place}`)
@@ -379,9 +381,98 @@ function restoreSizer(sizer: HTMLElement, inline: boolean): void {
     ]) {
       label?.style.removeProperty(property);
     }
+    wrapper.style.removeProperty("margin-top");
+    wrapper.style.removeProperty("margin-bottom");
   }
   recalculateBlockSpacing(sizer, () => inline);
   sizer.classList.remove(MARGIN_SIZER_CLASS);
+}
+
+/** 收集块内正文文字的行盒，排除标注标签自身。 */
+function collectBlockTextRects(block: HTMLElement): DOMRect[] {
+  const rects: DOMRect[] = [];
+  const walker = block.ownerDocument.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+  let node: Node | null;
+  while ((node = walker.nextNode())) {
+    if (node.parentElement?.closest(".crisp-ann__label")) {
+      continue;
+    }
+    const range = block.ownerDocument.createRange();
+    range.selectNodeContents(node);
+    for (const rect of range.getClientRects()) {
+      if (rect.width > 0 && rect.height > 0) {
+        rects.push(rect);
+      }
+    }
+  }
+  return rects;
+}
+
+/** 收集标注所在块及上下相邻块的正文字形矩形，用来判断标签是否压住正文。 */
+function blockTextRectsAround(wrapper: HTMLElement): DOMRect[] {
+  const block = wrapper.closest<HTMLElement>(BLOCK_SELECTOR);
+  if (!block) {
+    return [];
+  }
+  const rects = collectBlockTextRects(block);
+  const previous = block.previousElementSibling;
+  const next = block.nextElementSibling;
+  if (previous && previous.nodeType === 1) {
+    rects.push(...collectBlockTextRects(previous as HTMLElement));
+  }
+  if (next && next.nodeType === 1) {
+    rects.push(...collectBlockTextRects(next as HTMLElement));
+  }
+  return rects;
+}
+
+/**
+ * 内联标注的标签是绝对定位的，行间空隙放不下它就会压住上下行正文。
+ * 这里实测标签与正文行盒的重叠量，给 wrapper 加上下外边距把正文推开；
+ * 同一行的多条标注由行盒自动取最大值，不会累加。
+ */
+function applyInlinePush(
+  sizer: HTMLElement,
+  isInline: (wrapper: HTMLElement) => boolean,
+): void {
+  for (const wrapper of sizer.querySelectorAll<HTMLElement>(".crisp-ann")) {
+    wrapper.style.removeProperty("margin-top");
+    wrapper.style.removeProperty("margin-bottom");
+  }
+  for (const wrapper of sizer.querySelectorAll<HTMLElement>(".crisp-ann")) {
+    if (!isInline(wrapper)) {
+      continue;
+    }
+    const label = wrapper.querySelector<HTMLElement>(":scope > .crisp-ann__label");
+    if (!label) {
+      continue;
+    }
+    const wrapperRect = wrapper.getBoundingClientRect();
+    const labelRect = label.getBoundingClientRect();
+    if (labelRect.width <= 0 || labelRect.height <= 0) {
+      continue;
+    }
+    const overflowsBelow = labelRect.bottom > wrapperRect.bottom;
+    const overflowsAbove = labelRect.top < wrapperRect.top;
+    if (!overflowsBelow && !overflowsAbove) {
+      continue;
+    }
+    let above = 0;
+    let below = 0;
+    for (const rect of blockTextRectsAround(wrapper)) {
+      if (overflowsAbove && rect.bottom <= wrapperRect.top + 1) {
+        above = Math.max(above, rect.bottom + INLINE_PUSH_GAP - labelRect.top);
+      } else if (overflowsBelow && rect.top >= wrapperRect.bottom - 1) {
+        below = Math.max(below, labelRect.bottom + INLINE_PUSH_GAP - rect.top);
+      }
+    }
+    if (above > 0) {
+      applyCssProps(wrapper, { "margin-top": `${Math.ceil(above)}px` });
+    }
+    if (below > 0) {
+      applyCssProps(wrapper, { "margin-bottom": `${Math.ceil(below)}px` });
+    }
+  }
 }
 
 function makeConnector(
@@ -411,14 +502,16 @@ function makeConnector(
   const labelRect = note.label.getBoundingClientRect();
   const target = {
     x: (note.side === "left"
-      ? targetRect.left - sizerRect.left - 4
-      : targetRect.right - sizerRect.left + 4) - wrapperOrigin.x,
-    y: targetRect.top - sizerRect.top + targetRect.height / 2 - wrapperOrigin.y,
+      ? targetRect.left - sizerRect.left
+      : targetRect.right - sizerRect.left) - wrapperOrigin.x,
+    // 连接点落在高亮标记的上角：左侧标注取左上角，右侧标注取右上角
+    y: targetRect.top - sizerRect.top + 4 - wrapperOrigin.y,
   };
   const from = {
     x: (note.side === "left" ? labelRect.right + 8 : labelRect.left - 8)
       - wrapperRect.left,
-    y: labelRect.top + labelRect.height / 2 - wrapperRect.top,
+    // 起点也略微上抬，让整条曲线离开正文行的中线
+    y: labelRect.top + labelRect.height * 0.35 - wrapperRect.top,
   };
 
   const shaft = document.createElementNS(namespace, "path");
@@ -430,10 +523,7 @@ function makeConnector(
     from,
     to: target,
   }));
-  const head = document.createElementNS(namespace, "path");
-  head.classList.add("crisp-ann-margin-connector__head");
-  head.setAttribute("d", buildMarginArrowHead(note.side, target));
-  group.append(shaft, head);
+  group.append(shaft);
   svg.append(group);
   return svg;
 }
@@ -586,17 +676,26 @@ export class MarginLayoutManager {
     const mobile = sizer.ownerDocument.body.classList.contains("is-mobile");
     restoreSizer(sizer, settings.annotationLayout === "inline" || mobile);
     if (!view || mobile || settings.annotationLayout === "inline") {
+      applyInlinePush(sizer, () => true);
       return;
     }
 
-    const sizerRect = sizer.getBoundingClientRect();
+    let sizerRect = sizer.getBoundingClientRect();
     const viewRect = view.getBoundingClientRect();
-    const requiredWidth = settings.marginNoteWidth + MIN_CONNECTOR_SPACE;
     const rightRailClearance = readingRailClearance(view, viewRect);
+    const noteWidths = {
+      left: fitNoteWidth(
+        sizerRect.left - viewRect.left,
+        settings.marginNoteWidth,
+      ),
+      right: fitNoteWidth(
+        viewRect.right - sizerRect.right - rightRailClearance,
+        settings.marginNoteWidth,
+      ),
+    };
     const availability = {
-      left: sizerRect.left - viewRect.left >= requiredWidth,
-      right: viewRect.right - sizerRect.right
-        >= requiredWidth + rightRailClearance,
+      left: noteWidths.left !== null,
+      right: noteWidths.right !== null,
     };
     const wrappers = Array.from(sizer.querySelectorAll<HTMLElement>(".crisp-ann"));
     if (wrappers.length === 0) {
@@ -604,10 +703,13 @@ export class MarginLayoutManager {
     }
 
     const counts: MarginCounts = { left: 0, right: 0 };
-    const notes: Record<MarginSide, RenderedMarginNote[]> = {
-      left: [],
-      right: [],
-    };
+    const marginWrappers: Array<{
+      label: HTMLElement;
+      noteWidth: number;
+      side: MarginSide;
+      target: HTMLElement;
+      wrapper: HTMLElement;
+    }> = [];
     sizer.classList.add(MARGIN_SIZER_CLASS);
     for (const wrapper of wrappers) {
       const label = wrapper.querySelector<HTMLElement>(":scope > .crisp-ann__label");
@@ -632,6 +734,7 @@ export class MarginLayoutManager {
         "crisp-ann-margin-item",
         `crisp-ann-margin-item--${side}`,
       );
+      const noteWidth = noteWidths[side] ?? settings.marginNoteWidth;
       applyCssProps(label, {
         right: "auto",
         bottom: "auto",
@@ -639,33 +742,46 @@ export class MarginLayoutManager {
         top: "0",
         transform: "rotate(var(--crisp-ann-rotate))",
         visibility: "hidden",
-        width: `${settings.marginNoteWidth}px`,
+        width: `${noteWidth}px`,
       });
-
-      const targetRect = target.getBoundingClientRect();
-      const height = Math.max(
-        20,
-        label.scrollHeight + ROTATION_ALLOWANCE,
-      );
-      const x = side === "left"
-        ? -settings.marginNoteWidth - CONNECTOR_GAP
-        : sizerRect.width + CONNECTOR_GAP;
-      notes[side].push({
-        height,
-        id: label.id,
-        label,
-        side,
-        target,
-        targetY: targetRect.top - sizerRect.top + targetRect.height / 2,
-        width: settings.marginNoteWidth,
-        wrapper,
-        x,
-      });
+      marginWrappers.push({ label, noteWidth, side, target, wrapper });
     }
     recalculateBlockSpacing(
       sizer,
       (wrapper) => !wrapper.classList.contains("crisp-ann--margin"),
     );
+    // 回落到行内的标注先把正文推开，页边标注再按推开后的版面定位
+    applyInlinePush(
+      sizer,
+      (wrapper) => !wrapper.classList.contains("crisp-ann--margin"),
+    );
+    sizerRect = sizer.getBoundingClientRect();
+
+    const notes: Record<MarginSide, RenderedMarginNote[]> = {
+      left: [],
+      right: [],
+    };
+    for (const item of marginWrappers) {
+      const targetRect = item.target.getBoundingClientRect();
+      const height = Math.max(
+        20,
+        item.label.scrollHeight + ROTATION_ALLOWANCE,
+      );
+      const x = item.side === "left"
+        ? -item.noteWidth - CONNECTOR_GAP
+        : sizerRect.width + CONNECTOR_GAP;
+      notes[item.side].push({
+        height,
+        id: item.label.id,
+        label: item.label,
+        side: item.side,
+        target: item.target,
+        targetY: targetRect.top - sizerRect.top + targetRect.height / 2,
+        width: item.noteWidth,
+        wrapper: item.wrapper,
+        x,
+      });
+    }
 
     const documentHeight = Math.max(sizer.scrollHeight, Math.ceil(sizerRect.height));
     for (const side of ["left", "right"] as const) {
