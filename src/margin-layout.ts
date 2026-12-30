@@ -510,8 +510,9 @@ function makeConnector(
   const from = {
     x: (note.side === "left" ? labelRect.right + 8 : labelRect.left - 8)
       - wrapperRect.left,
-    // 起点也略微上抬，让整条曲线离开正文行的中线
-    y: labelRect.top + labelRect.height * 0.35 - wrapperRect.top,
+    // 备注端对齐文字整体的中线：单行即该行中点，多行即整块文字的中点。
+    // 标签绕自身中心旋转，外框中心与文字块中心重合，所以直接取外框中线。
+    y: labelRect.top + labelRect.height / 2 - wrapperRect.top,
   };
 
   const shaft = document.createElementNS(namespace, "path");
