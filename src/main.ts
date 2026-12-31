@@ -35,7 +35,7 @@ import {
 } from "./font-settings";
 import { MarginLayoutManager } from "./margin-layout";
 import {
-  CrispAnnotationsOutlineView,
+  AI4SensorOutlineView,
   OUTLINE_VIEW_TYPE,
   type OutlineAnnotationAction,
   type OutlineAnnotationContext,
@@ -60,7 +60,7 @@ import {
   type ArrowStrokeStyle,
   type ArrowStyle,
   type ColorTheme,
-  type CrispAnnotationsSettings,
+  type AI4SensorSettings,
 } from "./settings";
 import {
   ANNOTATION_LAYOUT_LABELS,
@@ -91,8 +91,8 @@ interface ReadingSourceIndex {
   source: string;
 }
 
-export default class CrispAnnotationsPlugin extends Plugin {
-  settings: CrispAnnotationsSettings = { ...DEFAULT_SETTINGS };
+export default class AI4SensorPlugin extends Plugin {
+  settings: AI4SensorSettings = { ...DEFAULT_SETTINGS };
   private readonly appearanceDocuments = new Set<Document>();
   private readonly marginLayout = new MarginLayoutManager(() => this.settings);
   private lastMarkdownLeaf: WorkspaceLeaf | null = null;
@@ -158,7 +158,7 @@ export default class CrispAnnotationsPlugin extends Plugin {
           const sectionAnnotations = sourceIndex.annotations.filter((annotation) => (
             annotation.from >= sectionStart && annotation.from < sectionEnd
           ));
-          const wrappers = element.querySelectorAll<HTMLElement>(".crisp-ann");
+          const wrappers = element.querySelectorAll<HTMLElement>(".ai4sensor-ann");
           const unusedAnnotations = [...sectionAnnotations];
           for (const [index, wrapper] of Array.from(wrappers).entries()) {
             let annotation = wrappers.length === sectionAnnotations.length
@@ -166,10 +166,10 @@ export default class CrispAnnotationsPlugin extends Plugin {
               : undefined;
             if (!annotation) {
               const target = wrapper.querySelector<HTMLElement>(
-                ".crisp-ann__target",
+                ".ai4sensor-ann__target",
               )?.textContent ?? "";
               const note = wrapper.querySelector<HTMLElement>(
-                ".crisp-ann__label",
+                ".ai4sensor-ann__label",
               )?.textContent ?? "";
               const matchingIndex = unusedAnnotations.findIndex((candidate) => (
                 candidate.target === target && candidate.spec.note === note
@@ -179,7 +179,7 @@ export default class CrispAnnotationsPlugin extends Plugin {
               }
             }
             if (annotation) {
-              wrapper.dataset.crispAnnFrom = String(annotation.from);
+              wrapper.dataset.ai4sensorAnnFrom = String(annotation.from);
             }
           }
         }
@@ -192,7 +192,7 @@ export default class CrispAnnotationsPlugin extends Plugin {
 
     this.registerView(
       OUTLINE_VIEW_TYPE,
-      (leaf: WorkspaceLeaf) => new CrispAnnotationsOutlineView(
+      (leaf: WorkspaceLeaf) => new AI4SensorOutlineView(
         leaf,
         () => this.settings,
         () => { void this.ensureVaultIndex(); },
@@ -314,7 +314,7 @@ export default class CrispAnnotationsPlugin extends Plugin {
       }, 200);
     }));
 
-    this.addSettingTab(new CrispAnnotationsSettingTab(this));
+    this.addSettingTab(new AI4SensorSettingTab(this));
   }
 
   async saveSettings(): Promise<void> {
@@ -333,8 +333,8 @@ export default class CrispAnnotationsPlugin extends Plugin {
     this.readingSyncFrames.clear();
     this.readingScrollDocuments.clear();
     for (const appearanceDocument of this.appearanceDocuments) {
-      appearanceDocument.body.removeAttribute("data-crisp-ann-theme");
-      appearanceDocument.body.removeAttribute("data-crisp-ann-recall");
+      appearanceDocument.body.removeAttribute("data-ai4sensor-ann-theme");
+      appearanceDocument.body.removeAttribute("data-ai4sensor-ann-recall");
       clearAnnotationFontSettings(appearanceDocument.body.style);
       clearArrowAppearanceSettings(appearanceDocument.body.style);
     }
@@ -358,9 +358,9 @@ export default class CrispAnnotationsPlugin extends Plugin {
 
   private applyAppearanceSettingsToDocument(appearanceDocument: Document): void {
     this.appearanceDocuments.add(appearanceDocument);
-    appearanceDocument.body.setAttribute("data-crisp-ann-theme", this.settings.colorTheme);
+    appearanceDocument.body.setAttribute("data-ai4sensor-ann-theme", this.settings.colorTheme);
     appearanceDocument.body.setAttribute(
-      "data-crisp-ann-recall",
+      "data-ai4sensor-ann-recall",
       String(this.settings.recallMode),
     );
     applyAnnotationFontSettings(appearanceDocument.body.style, this.settings);
@@ -372,7 +372,7 @@ export default class CrispAnnotationsPlugin extends Plugin {
     this.applyAppearanceSettings();
     for (const appearanceDocument of this.appearanceDocuments) {
       appearanceDocument.body.setAttribute(
-        "data-crisp-ann-recall",
+        "data-ai4sensor-ann-recall",
         String(enabled),
       );
       resetAnnotationMaskState(appearanceDocument, enabled);
@@ -382,8 +382,8 @@ export default class CrispAnnotationsPlugin extends Plugin {
     this.app.workspace.updateOptions();
     if (announce) {
       new Notice(enabled
-        ? "💡 Crisp Annotations: 已开启自测遮罩模式（点击批注揭晓）"
-        : "👁️ Crisp Annotations: 已退出自测遮罩模式（显示所有批注）");
+        ? "💡 AI4Sensor: 已开启自测遮罩模式（点击批注揭晓）"
+        : "👁️ AI4Sensor: 已退出自测遮罩模式（显示所有批注）");
     }
   }
 
@@ -491,7 +491,7 @@ export default class CrispAnnotationsPlugin extends Plugin {
       return;
     }
     const wrappers = Array.from(preview.querySelectorAll<HTMLElement>(
-      ".crisp-ann",
+      ".ai4sensor-ann",
     ));
     const viewportRect = preview.getBoundingClientRect();
     const viewportTop = viewportRect.top;
@@ -505,7 +505,7 @@ export default class CrispAnnotationsPlugin extends Plugin {
     );
     const annotations = this.getReadingSourceIndex(view.editor).annotations;
     const activeWrapper = index === null ? null : wrappers[index];
-    const activeFrom = activeWrapper?.dataset.crispAnnFrom;
+    const activeFrom = activeWrapper?.dataset.ai4sensorAnnFrom;
     const annotation = activeFrom !== undefined
       ? annotations.find((candidate) => candidate.from === Number(activeFrom)) ?? null
       : index !== null && wrappers.length === annotations.length
@@ -513,7 +513,7 @@ export default class CrispAnnotationsPlugin extends Plugin {
         : null;
     for (const outlineLeaf of this.app.workspace.getLeavesOfType(OUTLINE_VIEW_TYPE)) {
       const outline = outlineLeaf.view;
-      if (!(outline instanceof CrispAnnotationsOutlineView)) {
+      if (!(outline instanceof AI4SensorOutlineView)) {
         continue;
       }
       if (annotation) {
@@ -527,7 +527,7 @@ export default class CrispAnnotationsPlugin extends Plugin {
   private clearActiveOutlineAnnotation(): void {
     for (const leaf of this.app.workspace.getLeavesOfType(OUTLINE_VIEW_TYPE)) {
       const view = leaf.view;
-      if (view instanceof CrispAnnotationsOutlineView) {
+      if (view instanceof AI4SensorOutlineView) {
         view.clearActiveAnnotation();
       }
     }
@@ -595,10 +595,10 @@ export default class CrispAnnotationsPlugin extends Plugin {
     const leaves = this.app.workspace.getLeavesOfType(OUTLINE_VIEW_TYPE);
     if (leaves.length > 0) {
       const view = leaves[0].view;
-      if (view instanceof CrispAnnotationsOutlineView && context) {
+      if (view instanceof AI4SensorOutlineView && context) {
         view.refresh(context.source, context.leaf);
       }
-      if (view instanceof CrispAnnotationsOutlineView) {
+      if (view instanceof AI4SensorOutlineView) {
         view.refreshVault(this.vaultAnnotationIndex?.getEntries() ?? []);
       }
       this.app.workspace.revealLeaf(leaves[0]);
@@ -611,10 +611,10 @@ export default class CrispAnnotationsPlugin extends Plugin {
         active: true,
       });
       const view = leaf.view;
-      if (view instanceof CrispAnnotationsOutlineView && context) {
+      if (view instanceof AI4SensorOutlineView && context) {
         view.refresh(context.source, context.leaf);
       }
-      if (view instanceof CrispAnnotationsOutlineView) {
+      if (view instanceof AI4SensorOutlineView) {
         view.refreshVault(this.vaultAnnotationIndex?.getEntries() ?? []);
       }
       this.app.workspace.revealLeaf(leaf);
@@ -695,7 +695,7 @@ export default class CrispAnnotationsPlugin extends Plugin {
     const entries = this.vaultAnnotationIndex?.getEntries() ?? [];
     for (const leaf of this.app.workspace.getLeavesOfType(OUTLINE_VIEW_TYPE)) {
       const view = leaf.view;
-      if (view instanceof CrispAnnotationsOutlineView) {
+      if (view instanceof AI4SensorOutlineView) {
         view.refreshVault(entries);
       }
     }
@@ -713,24 +713,24 @@ export default class CrispAnnotationsPlugin extends Plugin {
     }
     const annotations = this.getReadingSourceIndex(editor).annotations;
     let reference: ReturnType<typeof findAnnotations>[number] | undefined;
-    const storedFrom = wrapper.dataset.crispAnnFrom;
+    const storedFrom = wrapper.dataset.ai4sensorAnnFrom;
     if (storedFrom !== undefined) {
       reference = annotations.find((annotation) => (
         annotation.from === Number(storedFrom)
       ));
     }
     const wrappers = Array.from(leaf.view.containerEl.querySelectorAll<HTMLElement>(
-      ".markdown-preview-view .crisp-ann",
+      ".markdown-preview-view .ai4sensor-ann",
     ));
     const wrapperIndex = wrappers.indexOf(wrapper);
     if (!reference && wrapperIndex >= 0 && wrappers.length === annotations.length) {
       reference = annotations[wrapperIndex];
     } else if (!reference) {
       const target = wrapper.querySelector<HTMLElement>(
-        ".crisp-ann__target",
+        ".ai4sensor-ann__target",
       )?.textContent ?? "";
       const note = wrapper.querySelector<HTMLElement>(
-        ".crisp-ann__label",
+        ".ai4sensor-ann__label",
       )?.textContent ?? "";
       const matches = annotations.filter((annotation) => (
         annotation.target === target && annotation.spec.note === note
@@ -870,7 +870,7 @@ export default class CrispAnnotationsPlugin extends Plugin {
   private setVaultOutlineLoading(loading: boolean): void {
     for (const leaf of this.app.workspace.getLeavesOfType(OUTLINE_VIEW_TYPE)) {
       const view = leaf.view;
-      if (view instanceof CrispAnnotationsOutlineView) {
+      if (view instanceof AI4SensorOutlineView) {
         view.setVaultLoading(loading);
       }
     }
@@ -964,7 +964,7 @@ export default class CrispAnnotationsPlugin extends Plugin {
     }
     for (const leaf of this.app.workspace.getLeavesOfType(OUTLINE_VIEW_TYPE)) {
       const view = leaf.view;
-      if (view instanceof CrispAnnotationsOutlineView) {
+      if (view instanceof AI4SensorOutlineView) {
         view.refresh(context.source, context.leaf);
       }
     }
@@ -1066,11 +1066,11 @@ export default class CrispAnnotationsPlugin extends Plugin {
     const source = editor.getValue();
     const matches = findAnnotations(source);
     if (matches.length === 0) {
-      new Notice("当前文档中没有 Crisp 标注。");
+      new Notice("当前文档中没有 AI4Sensor 标注。");
       return;
     }
     const lines = [
-      `# Crisp Annotations Summary (${matches.length})`,
+      `# AI4Sensor Summary (${matches.length})`,
       "",
       ...matches.map((match, index) => {
         const { target, spec } = match;
@@ -1087,8 +1087,8 @@ export default class CrispAnnotationsPlugin extends Plugin {
   }
 }
 
-class CrispAnnotationsSettingTab extends PluginSettingTab {
-  constructor(private readonly plugin: CrispAnnotationsPlugin) {
+class AI4SensorSettingTab extends PluginSettingTab {
+  constructor(private readonly plugin: AI4SensorPlugin) {
     super(plugin.app, plugin);
   }
 
@@ -1106,25 +1106,25 @@ class CrispAnnotationsSettingTab extends PluginSettingTab {
       open = false,
     ): HTMLElement => {
       const details = this.containerEl.createEl("details", {
-        cls: `crisp-ann-setting-card${open ? " is-open" : ""}`,
+        cls: `ai4sensor-ann-setting-card${open ? " is-open" : ""}`,
       });
       if (open) {
         details.open = true;
       }
       const summary = details.createEl("summary", {
-        cls: "crisp-ann-setting-card__header",
+        cls: "ai4sensor-ann-setting-card__header",
       });
 
-      const titleEl = summary.createDiv("crisp-ann-setting-card__title-group");
-      titleEl.createDiv({ cls: "crisp-ann-setting-card__title", text: title });
+      const titleEl = summary.createDiv("ai4sensor-ann-setting-card__title-group");
+      titleEl.createDiv({ cls: "ai4sensor-ann-setting-card__title", text: title });
       if (description) {
-        titleEl.createDiv({ cls: "crisp-ann-setting-card__desc", text: description });
+        titleEl.createDiv({ cls: "ai4sensor-ann-setting-card__desc", text: description });
       }
 
-      summary.createDiv({ cls: "crisp-ann-setting-card__chevron" });
+      summary.createDiv({ cls: "ai4sensor-ann-setting-card__chevron" });
 
-      const contentWrapper = details.createDiv("crisp-ann-setting-card__content-wrapper");
-      const body = contentWrapper.createDiv("crisp-ann-setting-card__body");
+      const contentWrapper = details.createDiv("ai4sensor-ann-setting-card__content-wrapper");
+      const body = contentWrapper.createDiv("ai4sensor-ann-setting-card__body");
 
       summary.addEventListener("click", (evt) => {
         evt.preventDefault();
@@ -1151,21 +1151,21 @@ class CrispAnnotationsSettingTab extends PluginSettingTab {
 
     const syncConditionalSettings = (): void => {
       customFontSetting?.settingEl.classList.toggle(
-        "crisp-ann-setting--hidden",
+        "ai4sensor-ann-setting--hidden",
         this.plugin.settings.annotationFontMode !== "custom",
       );
       marginWidthSetting?.settingEl.classList.toggle(
-        "crisp-ann-setting--hidden",
+        "ai4sensor-ann-setting--hidden",
         this.plugin.settings.annotationLayout === "inline",
       );
       curveSetting?.settingEl.classList.toggle(
-        "crisp-ann-setting--hidden",
+        "ai4sensor-ann-setting--hidden",
         this.plugin.settings.arrowStyle !== "custom-curve",
       );
     };
 
     this.containerEl.createEl("p", {
-      cls: "crisp-ann-settings-intro",
+      cls: "ai4sensor-ann-settings-intro",
       text: "默认值会写入新标注；阅读布局、笔记字体与连接线设置会更新所有标注。",
     });
 
@@ -1305,7 +1305,7 @@ class CrispAnnotationsSettingTab extends PluginSettingTab {
           .setPlaceholder("#3b82f6")
           .setValue(this.plugin.settings.customColor);
         text.inputEl.maxLength = 7;
-        text.inputEl.addClass("crisp-ann-setting-color-hex");
+        text.inputEl.addClass("ai4sensor-ann-setting-color-hex");
         text.inputEl.addEventListener("change", async () => {
           const normalized = normalizeHexColor(text.getValue());
           if (!normalized) {
@@ -1430,7 +1430,7 @@ class CrispAnnotationsSettingTab extends PluginSettingTab {
     syncConditionalSettings();
     renderAboutCard(
       this.containerEl,
-      "Crisp Annotations",
+      "AI4Sensor",
       "把高亮、批注与思考线索自然留在 Obsidian 笔记中。",
     );
   }

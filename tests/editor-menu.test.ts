@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { addAnnotationContextMenuItem } from "../src/editor-menu";
-import { CRISP_ANNOTATION_ICON_NAME } from "../src/icons";
+import { AI4SENSOR_ANNOTATION_ICON_NAME } from "../src/icons";
 
 class FakeMenuItem {
   title = "";
@@ -67,7 +67,7 @@ describe("addAnnotationContextMenuItem", () => {
     expect(menu.items).toHaveLength(1);
     expect(menu.items[0]).toMatchObject({
       title: "添加标注",
-      icon: CRISP_ANNOTATION_ICON_NAME,
+      icon: AI4SENSOR_ANNOTATION_ICON_NAME,
       section: "action",
     });
 

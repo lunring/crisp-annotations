@@ -9,7 +9,7 @@ import {
   findAnnotations,
   type AnnotationMatch,
 } from "./annotation-syntax";
-import type { CrispAnnotationsSettings } from "./settings";
+import type { AI4SensorSettings } from "./settings";
 import { COLOR_LABELS, PLACE_LABELS } from "./constants";
 import {
   filterVaultAnnotationEntries,
@@ -17,7 +17,7 @@ import {
   type VaultAnnotationEntry,
 } from "./vault-annotation-index";
 
-export const OUTLINE_VIEW_TYPE = "crisp-annotations-outline-view";
+export const OUTLINE_VIEW_TYPE = "ai4sensor-outline-view";
 
 export type OutlineAnnotationAction = "edit" | "toggle-mark" | "copy" | "remove";
 
@@ -52,10 +52,10 @@ export const COLOR_HEX: Record<string, string> = {
   red: "#c45a38",
   purple: "#8657c8",
   rainbow: "#ff1493",
-  custom: "var(--crisp-ann-custom-color, #3b82f6)",
+  custom: "var(--ai4sensor-ann-custom-color, #3b82f6)",
 };
 
-export class CrispAnnotationsOutlineView extends ItemView {
+export class AI4SensorOutlineView extends ItemView {
   private annotations: AnnotationMatch[] = [];
   private vaultAnnotations: VaultAnnotationEntry[] = [];
   private sourceLeaf: WorkspaceLeaf | null = null;
@@ -64,11 +64,11 @@ export class CrispAnnotationsOutlineView extends ItemView {
   private colorFilter: VaultAnnotationColorFilter = "all";
   private vaultLoading = false;
   private activeAnnotation: { filePath: string; from: number } | null = null;
-  private readonly settingsProvider: () => CrispAnnotationsSettings;
+  private readonly settingsProvider: () => AI4SensorSettings;
 
   constructor(
     leaf: WorkspaceLeaf,
-    settingsProvider: () => CrispAnnotationsSettings,
+    settingsProvider: () => AI4SensorSettings,
     private readonly onVaultScopeRequested?: () => void,
     private readonly onAnnotationAction?: OutlineAnnotationActionHandler,
   ) {
@@ -89,7 +89,7 @@ export class CrispAnnotationsOutlineView extends ItemView {
   }
 
   async onOpen(): Promise<void> {
-    this.containerEl.addClass("crisp-ann-outline-view");
+    this.containerEl.addClass("ai4sensor-ann-outline-view");
     this.render();
   }
 
@@ -141,12 +141,12 @@ export class CrispAnnotationsOutlineView extends ItemView {
   private applyActiveAnnotation(): void {
     let activeItem: HTMLElement | null = null;
     for (const item of this.containerEl.querySelectorAll<HTMLElement>(
-      ".crisp-ann-outline-item",
+      ".ai4sensor-ann-outline-item",
     )) {
       const active = Boolean(
         this.activeAnnotation
-        && item.dataset.crispAnnFile === this.activeAnnotation.filePath
-        && Number(item.dataset.crispAnnFrom) === this.activeAnnotation.from,
+        && item.dataset.ai4sensorAnnFile === this.activeAnnotation.filePath
+        && Number(item.dataset.ai4sensorAnnFrom) === this.activeAnnotation.from,
       );
       item.classList.toggle("is-active", active);
       if (active) {
@@ -166,7 +166,7 @@ export class CrispAnnotationsOutlineView extends ItemView {
     container.empty();
 
     const scope = container.createDiv({
-      cls: "crisp-ann-outline-scope",
+      cls: "ai4sensor-ann-outline-scope",
     });
     for (const option of [
       { value: "current", label: "当前文档" },
@@ -174,7 +174,7 @@ export class CrispAnnotationsOutlineView extends ItemView {
     ] as const) {
       const button = scope.ownerDocument.createElement("button");
       button.type = "button";
-      button.className = "crisp-ann-outline-scope__button";
+      button.className = "ai4sensor-ann-outline-scope__button";
       button.textContent = option.label;
       button.setAttribute("aria-pressed", String(this.outlineScope === option.value));
       button.addEventListener("click", () => {
@@ -194,7 +194,7 @@ export class CrispAnnotationsOutlineView extends ItemView {
 
     if (this.annotations.length === 0) {
       const empty = container.createDiv({
-        cls: "crisp-ann-outline-empty",
+        cls: "ai4sensor-ann-outline-empty",
       });
       empty.createSpan({
         text: "当前文档没有标注",
@@ -203,14 +203,14 @@ export class CrispAnnotationsOutlineView extends ItemView {
     }
 
     const header = container.createDiv({
-      cls: "crisp-ann-outline-header",
+      cls: "ai4sensor-ann-outline-header",
     });
     header.createSpan({
       text: `标注 (${this.annotations.length})`,
     });
 
     const list = container.createDiv({
-      cls: "crisp-ann-outline-list",
+      cls: "ai4sensor-ann-outline-list",
     });
 
     for (const annotation of this.annotations) {
@@ -223,11 +223,11 @@ export class CrispAnnotationsOutlineView extends ItemView {
     restoreSearchFocus: boolean,
   ): void {
     const toolbar = container.createDiv({
-      cls: "crisp-ann-outline-search",
+      cls: "ai4sensor-ann-outline-search",
     });
     const search = toolbar.ownerDocument.createElement("input");
     search.type = "search";
-    search.className = "crisp-ann-outline-search__input";
+    search.className = "ai4sensor-ann-outline-search__input";
     search.placeholder = "搜索原文、标注或文件…";
     search.setAttribute("aria-label", "搜索全库标注");
     search.value = this.searchQuery;
@@ -242,7 +242,7 @@ export class CrispAnnotationsOutlineView extends ItemView {
     }
 
     const color = toolbar.ownerDocument.createElement("select");
-    color.className = "crisp-ann-outline-search__color dropdown";
+    color.className = "ai4sensor-ann-outline-search__color dropdown";
     color.setAttribute("aria-label", "按颜色筛选标注");
     for (const value of ["all", ...ANNOTATION_COLORS] as const) {
       const option = color.ownerDocument.createElement("option");
@@ -264,7 +264,7 @@ export class CrispAnnotationsOutlineView extends ItemView {
     );
     if (entries.length === 0) {
       const empty = container.createDiv({
-        cls: "crisp-ann-outline-empty",
+        cls: "ai4sensor-ann-outline-empty",
       });
       empty.createSpan({
         text: this.vaultLoading
@@ -277,7 +277,7 @@ export class CrispAnnotationsOutlineView extends ItemView {
     }
 
     const header = container.createDiv({
-      cls: "crisp-ann-outline-header",
+      cls: "ai4sensor-ann-outline-header",
     });
     header.createSpan({
       text: entries.length === this.vaultAnnotations.length
@@ -292,25 +292,25 @@ export class CrispAnnotationsOutlineView extends ItemView {
       groups.set(entry.file.path, group);
     }
     const list = container.createDiv({
-      cls: "crisp-ann-outline-list crisp-ann-outline-list--vault",
+      cls: "ai4sensor-ann-outline-list ai4sensor-ann-outline-list--vault",
     });
     for (const [path, groupEntries] of groups) {
       const group = list.createDiv({
-        cls: "crisp-ann-outline-file-group",
+        cls: "ai4sensor-ann-outline-file-group",
       });
       const groupHeader = group.createDiv({
-        cls: "crisp-ann-outline-file-group__header",
+        cls: "ai4sensor-ann-outline-file-group__header",
       });
       groupHeader.createSpan({
-        cls: "crisp-ann-outline-file-group__name",
+        cls: "ai4sensor-ann-outline-file-group__name",
         text: groupEntries[0].file.basename,
       });
       groupHeader.createSpan({
-        cls: "crisp-ann-outline-file-group__count",
+        cls: "ai4sensor-ann-outline-file-group__count",
         text: String(groupEntries.length),
       });
       group.createDiv({
-        cls: "crisp-ann-outline-file-group__path",
+        cls: "ai4sensor-ann-outline-file-group__path",
         text: path,
       });
       for (const entry of groupEntries) {
@@ -325,11 +325,11 @@ export class CrispAnnotationsOutlineView extends ItemView {
     vaultEntry?: VaultAnnotationEntry,
   ): void {
     const item = list.createDiv({
-      cls: `crisp-ann-outline-item crisp-ann-outline-item--${annotation.spec.color}`,
+      cls: `ai4sensor-ann-outline-item ai4sensor-ann-outline-item--${annotation.spec.color}`,
     });
 
     const colorDot = item.createSpan({
-      cls: "crisp-ann-outline-item__color",
+      cls: "ai4sensor-ann-outline-item__color",
       attr: {
         "aria-label": annotation.spec.color,
         style: `color: ${COLOR_HEX[annotation.spec.color] ?? COLOR_HEX.neutral};`,
@@ -338,36 +338,36 @@ export class CrispAnnotationsOutlineView extends ItemView {
     colorDot.textContent = COLOR_ICONS[annotation.spec.color] ?? COLOR_ICONS.neutral;
 
     const body = item.createDiv({
-      cls: "crisp-ann-outline-item__body",
+      cls: "ai4sensor-ann-outline-item__body",
     });
 
     body.createSpan({
-      cls: "crisp-ann-outline-item__target",
+      cls: "ai4sensor-ann-outline-item__target",
       text: annotation.target.replace(/\n/g, " "),
     });
 
     body.createSpan({
-      cls: "crisp-ann-outline-item__note",
+      cls: "ai4sensor-ann-outline-item__note",
       text: annotation.spec.note,
     });
 
     const meta = item.createDiv({
-      cls: "crisp-ann-outline-item__meta",
+      cls: "ai4sensor-ann-outline-item__meta",
     });
     meta.createSpan({
-      cls: "crisp-ann-outline-item__place",
+      cls: "ai4sensor-ann-outline-item__place",
       text: PLACE_LABELS[annotation.spec.place] ?? annotation.spec.place,
     });
     if (!annotation.spec.mark) {
       meta.createSpan({
-        cls: "crisp-ann-outline-item__no-mark",
+        cls: "ai4sensor-ann-outline-item__no-mark",
         text: "无高亮",
       });
     }
 
     if (this.onAnnotationAction) {
       const actions = item.createDiv({
-        cls: "crisp-ann-outline-item__actions",
+        cls: "ai4sensor-ann-outline-item__actions",
       });
       const filePath = vaultEntry?.file.path
         ?? (this.sourceLeaf?.view as { file?: { path?: string } } | undefined)?.file?.path
@@ -389,7 +389,7 @@ export class CrispAnnotationsOutlineView extends ItemView {
       ] as const) {
         const button = actions.ownerDocument.createElement("button");
         button.type = "button";
-        button.className = `crisp-ann-outline-item__action crisp-ann-outline-item__action--${action.value}`;
+        button.className = `ai4sensor-ann-outline-item__action ai4sensor-ann-outline-item__action--${action.value}`;
         button.setAttribute("aria-label", action.label);
         button.title = action.label;
         setIcon(button, action.icon);
@@ -402,12 +402,12 @@ export class CrispAnnotationsOutlineView extends ItemView {
       }
     }
 
-    item.setAttribute("data-crisp-ann-from", String(annotation.from));
-    item.setAttribute("data-crisp-ann-to", String(annotation.to));
+    item.setAttribute("data-ai4sensor-ann-from", String(annotation.from));
+    item.setAttribute("data-ai4sensor-ann-to", String(annotation.to));
     const itemFilePath = vaultEntry?.file.path
       ?? (this.sourceLeaf?.view as { file?: { path?: string } } | undefined)?.file?.path;
     if (itemFilePath) {
-      item.setAttribute("data-crisp-ann-file", itemFilePath);
+      item.setAttribute("data-ai4sensor-ann-file", itemFilePath);
     }
     const active = Boolean(
       itemFilePath

@@ -46,12 +46,12 @@ describe("AnnotationModal choices", () => {
 
     const placementButtons = [
       ...modal.contentEl.querySelectorAll<HTMLButtonElement>(
-        ".crisp-ann-modal__compass-btn:not(.crisp-ann-modal__compass-btn--center)",
+        ".ai4sensor-ann-modal__compass-btn:not(.ai4sensor-ann-modal__compass-btn--center)",
       ),
     ];
     const colorButtons = [
       ...modal.contentEl.querySelectorAll<HTMLButtonElement>(
-        ".crisp-ann-modal__color-swatch",
+        ".ai4sensor-ann-modal__color-swatch",
       ),
     ];
 

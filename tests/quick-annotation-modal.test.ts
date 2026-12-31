@@ -39,10 +39,10 @@ describe("QuickAnnotationModal", () => {
 
     expect(onSubmit).not.toHaveBeenCalled();
     expect(close).not.toHaveBeenCalled();
-    expect(modal.contentEl.querySelector(".crisp-ann-quick-modal__error")?.textContent)
+    expect(modal.contentEl.querySelector(".ai4sensor-ann-quick-modal__error")?.textContent)
       .toContain("一句简短笔记");
     expect(document.activeElement).toBe(
-      modal.contentEl.querySelector(".crisp-ann-quick-modal__input"),
+      modal.contentEl.querySelector(".ai4sensor-ann-quick-modal__input"),
     );
   });
 });

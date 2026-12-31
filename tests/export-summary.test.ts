@@ -11,7 +11,7 @@ And another ==second annotation=={ann note="Important detail" color=blue mark=of
     expect(matches).toHaveLength(2);
 
     const lines = [
-      `# Crisp Annotations Summary (${matches.length})`,
+      `# AI4Sensor Summary (${matches.length})`,
       "",
       ...matches.map((match, index) => {
         const { target, spec } = match;

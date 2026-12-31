@@ -2,11 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 import {
   COLOR_HEX,
   COLOR_ICONS,
-  CrispAnnotationsOutlineView,
+  AI4SensorOutlineView,
   OUTLINE_VIEW_TYPE,
 } from "../src/outline-view";
 import { PLACE_LABELS } from "../src/constants";
-import type { CrispAnnotationsSettings } from "../src/settings";
+import type { AI4SensorSettings } from "../src/settings";
 import type { WorkspaceLeaf } from "obsidian";
 import { findAnnotations } from "../src/annotation-syntax";
 import type { VaultAnnotationEntry } from "../src/vault-annotation-index";
@@ -64,7 +64,7 @@ function createObsidianEl(): HTMLElement {
   return applyObsidianExtensions(document.createElement("div"));
 }
 
-function makeDummySettings(): CrispAnnotationsSettings {
+function makeDummySettings(): AI4SensorSettings {
   return {
     recallMode: false,
     defaultPlace: "bottom",
@@ -111,9 +111,9 @@ function makeDummyLeaf(): any {
   };
 }
 
-describe("CrispAnnotationsOutlineView", () => {
+describe("AI4SensorOutlineView", () => {
   it("exports the correct outline view type string", () => {
-    expect(OUTLINE_VIEW_TYPE).toBe("crisp-annotations-outline-view");
+    expect(OUTLINE_VIEW_TYPE).toBe("ai4sensor-outline-view");
   });
 
   it("provides color icons for all annotation colors including custom", () => {
@@ -152,7 +152,7 @@ describe("CrispAnnotationsOutlineView", () => {
       }
     }
     // Custom color uses a CSS variable as fallback
-    expect(COLOR_HEX.custom).toContain("var(--crisp-ann-custom-color");
+    expect(COLOR_HEX.custom).toContain("var(--ai4sensor-ann-custom-color");
     expect(COLOR_HEX.custom).toContain("#3b82f6");
   });
 
@@ -177,7 +177,7 @@ describe("CrispAnnotationsOutlineView", () => {
   });
 
   it("constructs with correct view type, display text, and icon", () => {
-    const view = new CrispAnnotationsOutlineView(
+    const view = new AI4SensorOutlineView(
       makeDummyLeaf(),
       makeDummySettings,
     );
@@ -189,7 +189,7 @@ describe("CrispAnnotationsOutlineView", () => {
 
   it("lets readers switch between current-document and vault scopes", () => {
     const container = createObsidianEl();
-    const view = new CrispAnnotationsOutlineView(
+    const view = new AI4SensorOutlineView(
       makeDummyLeaf(),
       makeDummySettings,
     );
@@ -198,7 +198,7 @@ describe("CrispAnnotationsOutlineView", () => {
     view.refresh('==当前=={ann note="当前文档" color=blue}');
 
     const scopeButtons = container.querySelectorAll<HTMLButtonElement>(
-      ".crisp-ann-outline-scope__button",
+      ".ai4sensor-ann-outline-scope__button",
     );
     expect(scopeButtons).toHaveLength(2);
     expect(scopeButtons[0].textContent).toBe("当前文档");
@@ -209,7 +209,7 @@ describe("CrispAnnotationsOutlineView", () => {
 
   it("keeps vault results separate from the current document", () => {
     const container = createObsidianEl();
-    const view = new CrispAnnotationsOutlineView(
+    const view = new AI4SensorOutlineView(
       makeDummyLeaf(),
       makeDummySettings,
     );
@@ -217,19 +217,19 @@ describe("CrispAnnotationsOutlineView", () => {
 
     view.refresh('==当前=={ann note="只属于当前文档" color=blue}');
     const vaultButton = container.querySelectorAll<HTMLButtonElement>(
-      ".crisp-ann-outline-scope__button",
+      ".ai4sensor-ann-outline-scope__button",
     )[1];
     vaultButton.click();
 
     expect(container.textContent).not.toContain("只属于当前文档");
-    expect(container.querySelector(".crisp-ann-outline-empty")?.textContent).toContain(
+    expect(container.querySelector(".ai4sensor-ann-outline-empty")?.textContent).toContain(
       "仓库中还没有标注",
     );
   });
 
   it("shows an honest loading state while the vault index is being built", () => {
     const container = createObsidianEl();
-    const view = new CrispAnnotationsOutlineView(
+    const view = new AI4SensorOutlineView(
       makeDummyLeaf(),
       makeDummySettings,
     );
@@ -238,17 +238,17 @@ describe("CrispAnnotationsOutlineView", () => {
     view.refresh("No annotations here");
 
     container.querySelectorAll<HTMLButtonElement>(
-      ".crisp-ann-outline-scope__button",
+      ".ai4sensor-ann-outline-scope__button",
     )[1].click();
 
-    expect(container.querySelector(".crisp-ann-outline-empty")?.textContent).toContain(
+    expect(container.querySelector(".ai4sensor-ann-outline-empty")?.textContent).toContain(
       "正在索引仓库标注",
     );
   });
 
   it("groups vault annotations by file and shows their file paths", () => {
     const container = createObsidianEl();
-    const view = new CrispAnnotationsOutlineView(
+    const view = new AI4SensorOutlineView(
       makeDummyLeaf(),
       makeDummySettings,
     );
@@ -261,23 +261,23 @@ describe("CrispAnnotationsOutlineView", () => {
 
     view.refresh("No annotations here");
     container.querySelectorAll<HTMLButtonElement>(
-      ".crisp-ann-outline-scope__button",
+      ".ai4sensor-ann-outline-scope__button",
     )[1].click();
 
-    expect(container.querySelectorAll(".crisp-ann-outline-file-group")).toHaveLength(2);
+    expect(container.querySelectorAll(".ai4sensor-ann-outline-file-group")).toHaveLength(2);
     expect(Array.from(container.querySelectorAll(
-      ".crisp-ann-outline-file-group__path",
+      ".ai4sensor-ann-outline-file-group__path",
     )).map((element) => element.textContent)).toEqual([
       "Notes/Alpha.md",
       "Projects/Beta.md",
     ]);
-    expect(container.querySelectorAll(".crisp-ann-outline-item")).toHaveLength(3);
+    expect(container.querySelectorAll(".ai4sensor-ann-outline-item")).toHaveLength(3);
   });
 
   it("filters vault annotations by search text and color", () => {
     const container = createObsidianEl();
     document.body.appendChild(container);
-    const view = new CrispAnnotationsOutlineView(
+    const view = new AI4SensorOutlineView(
       makeDummyLeaf(),
       makeDummySettings,
     );
@@ -294,11 +294,11 @@ describe("CrispAnnotationsOutlineView", () => {
     ]);
     view.refresh("No annotations here");
     container.querySelectorAll<HTMLButtonElement>(
-      ".crisp-ann-outline-scope__button",
+      ".ai4sensor-ann-outline-scope__button",
     )[1].click();
 
     const search = container.querySelector<HTMLInputElement>(
-      ".crisp-ann-outline-search__input",
+      ".ai4sensor-ann-outline-search__input",
     );
     expect(search).toBeTruthy();
     if (!search) return;
@@ -306,19 +306,19 @@ describe("CrispAnnotationsOutlineView", () => {
     search.value = "memory";
     search.dispatchEvent(new Event("input"));
     expect(container.ownerDocument.activeElement).toBe(
-      container.querySelector(".crisp-ann-outline-search__input"),
+      container.querySelector(".ai4sensor-ann-outline-search__input"),
     );
-    expect(container.querySelectorAll(".crisp-ann-outline-item")).toHaveLength(1);
+    expect(container.querySelectorAll(".ai4sensor-ann-outline-item")).toHaveLength(1);
     expect(container.textContent).toContain("Framebuffer");
 
     const color = container.querySelector<HTMLSelectElement>(
-      ".crisp-ann-outline-search__color",
+      ".ai4sensor-ann-outline-search__color",
     );
     expect(color).toBeTruthy();
     if (!color) return;
     color.value = "orange";
     color.dispatchEvent(new Event("change"));
-    expect(container.querySelectorAll(".crisp-ann-outline-item")).toHaveLength(0);
+    expect(container.querySelectorAll(".ai4sensor-ann-outline-item")).toHaveLength(0);
     expect(container.textContent).toContain("没有匹配的标注");
   });
 
@@ -334,7 +334,7 @@ describe("CrispAnnotationsOutlineView", () => {
         },
       },
     };
-    const view = new CrispAnnotationsOutlineView(
+    const view = new AI4SensorOutlineView(
       makeDummyLeaf(),
       makeDummySettings,
     );
@@ -349,7 +349,7 @@ describe("CrispAnnotationsOutlineView", () => {
     view.setActiveAnnotation("Current.md", matches[1].from);
 
     const items = container.querySelectorAll<HTMLElement>(
-      ".crisp-ann-outline-item",
+      ".ai4sensor-ann-outline-item",
     );
     expect(items[0].classList.contains("is-active")).toBe(false);
     expect(items[1].classList.contains("is-active")).toBe(true);
@@ -358,7 +358,7 @@ describe("CrispAnnotationsOutlineView", () => {
 
   it("renders annotation items from parsed source", () => {
     const container = createObsidianEl();
-    const view = new CrispAnnotationsOutlineView(
+    const view = new AI4SensorOutlineView(
       makeDummyLeaf(),
       makeDummySettings,
     );
@@ -366,38 +366,38 @@ describe("CrispAnnotationsOutlineView", () => {
 
     view.refresh('前 ==重要=={ann note="关键注释" place=top-right color=blue} 后');
 
-    const items = container.querySelectorAll(".crisp-ann-outline-item");
+    const items = container.querySelectorAll(".ai4sensor-ann-outline-item");
     expect(items.length).toBe(1);
-    const target = container.querySelector(".crisp-ann-outline-item__target");
-    const note = container.querySelector(".crisp-ann-outline-item__note");
-    const place = container.querySelector(".crisp-ann-outline-item__place");
+    const target = container.querySelector(".ai4sensor-ann-outline-item__target");
+    const note = container.querySelector(".ai4sensor-ann-outline-item__note");
+    const place = container.querySelector(".ai4sensor-ann-outline-item__place");
     expect(target?.textContent).toBe("重要");
     expect(note?.textContent).toBe("关键注释");
     expect(place?.textContent).toBe("右上方");
 
     const item = items[0] as HTMLElement;
-    expect(item.getAttribute("data-crisp-ann-from")).toBeTruthy();
-    expect(item.getAttribute("data-crisp-ann-to")).toBeTruthy();
+    expect(item.getAttribute("data-ai4sensor-ann-from")).toBeTruthy();
+    expect(item.getAttribute("data-ai4sensor-ann-to")).toBeTruthy();
   });
 
   it("shows empty state when no annotations exist", () => {
     const container = createObsidianEl();
-    const view = new CrispAnnotationsOutlineView(
+    const view = new AI4SensorOutlineView(
       makeDummyLeaf(),
       makeDummySettings,
     );
     Object.defineProperty(view, "containerEl", { value: container });
 
     view.refresh("空文档，无批注");
-    expect(container.querySelector(".crisp-ann-outline-empty")).toBeTruthy();
+    expect(container.querySelector(".ai4sensor-ann-outline-empty")).toBeTruthy();
     expect(
-      container.querySelector(".crisp-ann-outline-empty")?.textContent,
+      container.querySelector(".ai4sensor-ann-outline-empty")?.textContent,
     ).toContain("当前文档没有标注");
   });
 
   it("shows 'No highlight' badge for mark=off annotations", () => {
     const container = createObsidianEl();
-    const view = new CrispAnnotationsOutlineView(
+    const view = new AI4SensorOutlineView(
       makeDummyLeaf(),
       makeDummySettings,
     );
@@ -405,12 +405,12 @@ describe("CrispAnnotationsOutlineView", () => {
 
     view.refresh('==无高亮=={ann note="说明" mark=off}');
     expect(
-      container.querySelector(".crisp-ann-outline-item__no-mark")?.textContent,
+      container.querySelector(".ai4sensor-ann-outline-item__no-mark")?.textContent,
     ).toBe("无高亮");
 
     view.refresh('==有高亮=={ann note="说明" mark=on}');
     expect(
-      container.querySelector(".crisp-ann-outline-item__no-mark"),
+      container.querySelector(".ai4sensor-ann-outline-item__no-mark"),
     ).toBeNull();
   });
 
@@ -435,7 +435,7 @@ describe("CrispAnnotationsOutlineView", () => {
       revealLeaf: () => { revealCount += 1; },
       setActiveLeaf: () => {},
     };
-    const view = new CrispAnnotationsOutlineView(
+    const view = new AI4SensorOutlineView(
       outlineLeaf,
       makeDummySettings,
       undefined,
@@ -448,7 +448,7 @@ describe("CrispAnnotationsOutlineView", () => {
     );
 
     const buttons = container.querySelectorAll<HTMLButtonElement>(
-      ".crisp-ann-outline-item__action",
+      ".ai4sensor-ann-outline-item__action",
     );
     expect(Array.from(buttons).map((button) => button.getAttribute("aria-label")))
       .toEqual(["编辑标注", "关闭原文高亮", "复制标注内容", "删除标注"]);
@@ -503,7 +503,7 @@ describe("CrispAnnotationsOutlineView", () => {
       revealLeaf: vi.fn(),
       setActiveLeaf: vi.fn(),
     };
-    const view = new CrispAnnotationsOutlineView(
+    const view = new AI4SensorOutlineView(
       outlineLeaf,
       makeDummySettings,
     );
@@ -516,10 +516,10 @@ describe("CrispAnnotationsOutlineView", () => {
     ]);
     view.refresh("No annotations here");
     container.querySelectorAll<HTMLButtonElement>(
-      ".crisp-ann-outline-scope__button",
+      ".ai4sensor-ann-outline-scope__button",
     )[1].click();
 
-    (container.querySelector(".crisp-ann-outline-item") as HTMLElement).click();
+    (container.querySelector(".ai4sensor-ann-outline-item") as HTMLElement).click();
     await vi.waitFor(() => expect(openFile).toHaveBeenCalledOnce());
 
     expect(openFile).toHaveBeenCalledWith(targetFile, { active: true });
@@ -560,7 +560,7 @@ describe("CrispAnnotationsOutlineView", () => {
       },
       setActiveLeaf: () => {},
     };
-    const view = new CrispAnnotationsOutlineView(
+    const view = new AI4SensorOutlineView(
       outlineLeaf,
       makeDummySettings,
     );
@@ -570,7 +570,7 @@ describe("CrispAnnotationsOutlineView", () => {
       '前 ==重要=={ann note="关键注释" place=top-right color=blue} 后',
       sourceLeaf as unknown as WorkspaceLeaf,
     );
-    (container.querySelector(".crisp-ann-outline-item") as HTMLElement).click();
+    (container.querySelector(".ai4sensor-ann-outline-item") as HTMLElement).click();
 
     expect(revealedLeaf).toBe(sourceLeaf);
   });
@@ -608,7 +608,7 @@ describe("CrispAnnotationsOutlineView", () => {
         activationOptions = options;
       },
     };
-    const view = new CrispAnnotationsOutlineView(
+    const view = new AI4SensorOutlineView(
       outlineLeaf,
       makeDummySettings,
     );
@@ -621,7 +621,7 @@ describe("CrispAnnotationsOutlineView", () => {
       ].join("\n"),
       sourceLeaf as unknown as WorkspaceLeaf,
     );
-    const items = container.querySelectorAll(".crisp-ann-outline-item");
+    const items = container.querySelectorAll(".ai4sensor-ann-outline-item");
     (items[1] as HTMLElement).click();
 
     expect(activatedLeaf).toBe(sourceLeaf);

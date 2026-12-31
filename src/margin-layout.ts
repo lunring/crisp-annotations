@@ -5,7 +5,7 @@ import {
 import type {
   AnnotationLayout,
   ArrowStyle,
-  CrispAnnotationsSettings,
+  AI4SensorSettings,
 } from "./settings";
 import { buildCoiledSpiralPath } from "./spiral-geometry";
 
@@ -73,7 +73,7 @@ interface RenderedMarginNote {
   x: number;
 }
 
-const MARGIN_SIZER_CLASS = "crisp-ann-margin-sizer";
+const MARGIN_SIZER_CLASS = "ai4sensor-ann-margin-sizer";
 const NOTE_GAP = 14;
 const EDGE_PADDING = 8;
 const CONNECTOR_GAP = 54;
@@ -82,8 +82,8 @@ const ROTATION_ALLOWANCE = 14;
 const READING_RAIL_CLEARANCE_GAP = 8;
 const SETTLE_DELAY_MS = 120;
 const BLOCK_SELECTOR = "p, li, td, th, blockquote";
-const SPACE_TOP_CLASS = "crisp-ann-block--space-top";
-const SPACE_BOTTOM_CLASS = "crisp-ann-block--space-bottom";
+const SPACE_TOP_CLASS = "ai4sensor-ann-block--space-top";
+const SPACE_BOTTOM_CLASS = "ai4sensor-ann-block--space-bottom";
 const MIN_NOTE_WIDTH = 130;
 const INLINE_PUSH_GAP = 4;
 
@@ -312,7 +312,7 @@ export function buildMarginConnectorPath(input: MarginConnectorInput): string {
 
 function annotationPlace(wrapper: HTMLElement): AnnotationPlace {
   return ANNOTATION_PLACES.find((place) => (
-    wrapper.classList.contains(`crisp-ann--${place}`)
+    wrapper.classList.contains(`ai4sensor-ann--${place}`)
   )) ?? "bottom";
 }
 
@@ -336,7 +336,7 @@ export function recalculateBlockSpacing(
   )) {
     block.classList.remove(SPACE_TOP_CLASS, SPACE_BOTTOM_CLASS);
   }
-  const wrappers = Array.from(sizer.querySelectorAll<HTMLElement>(".crisp-ann"));
+  const wrappers = Array.from(sizer.querySelectorAll<HTMLElement>(".ai4sensor-ann"));
   const grouped = new Map<HTMLElement, string[]>();
   for (const wrapper of wrappers) {
     const block = wrapper.closest<HTMLElement>(BLOCK_SELECTOR);
@@ -356,19 +356,19 @@ export function recalculateBlockSpacing(
 }
 
 function restoreSizer(sizer: HTMLElement, inline: boolean): void {
-  const wrappers = Array.from(sizer.querySelectorAll<HTMLElement>(".crisp-ann"));
+  const wrappers = Array.from(sizer.querySelectorAll<HTMLElement>(".ai4sensor-ann"));
   for (const wrapper of wrappers) {
-    wrapper.classList.remove("crisp-ann--margin");
+    wrapper.classList.remove("ai4sensor-ann--margin");
     for (const connector of wrapper.querySelectorAll(
-      ":scope > .crisp-ann-margin-connectors",
+      ":scope > .ai4sensor-ann-margin-connectors",
     )) {
       connector.remove();
     }
-    const label = wrapper.querySelector<HTMLElement>(":scope > .crisp-ann__label");
+    const label = wrapper.querySelector<HTMLElement>(":scope > .ai4sensor-ann__label");
     label?.classList.remove(
-      "crisp-ann-margin-item",
-      "crisp-ann-margin-item--left",
-      "crisp-ann-margin-item--right",
+      "ai4sensor-ann-margin-item",
+      "ai4sensor-ann-margin-item--left",
+      "ai4sensor-ann-margin-item--right",
     );
     for (const property of [
       "bottom",
@@ -394,7 +394,7 @@ function collectBlockTextRects(block: HTMLElement): DOMRect[] {
   const walker = block.ownerDocument.createTreeWalker(block, NodeFilter.SHOW_TEXT);
   let node: Node | null;
   while ((node = walker.nextNode())) {
-    if (node.parentElement?.closest(".crisp-ann__label")) {
+    if (node.parentElement?.closest(".ai4sensor-ann__label")) {
       continue;
     }
     const range = block.ownerDocument.createRange();
@@ -435,15 +435,15 @@ function applyInlinePush(
   sizer: HTMLElement,
   isInline: (wrapper: HTMLElement) => boolean,
 ): void {
-  for (const wrapper of sizer.querySelectorAll<HTMLElement>(".crisp-ann")) {
+  for (const wrapper of sizer.querySelectorAll<HTMLElement>(".ai4sensor-ann")) {
     wrapper.style.removeProperty("margin-top");
     wrapper.style.removeProperty("margin-bottom");
   }
-  for (const wrapper of sizer.querySelectorAll<HTMLElement>(".crisp-ann")) {
+  for (const wrapper of sizer.querySelectorAll<HTMLElement>(".ai4sensor-ann")) {
     if (!isInline(wrapper)) {
       continue;
     }
-    const label = wrapper.querySelector<HTMLElement>(":scope > .crisp-ann__label");
+    const label = wrapper.querySelector<HTMLElement>(":scope > .ai4sensor-ann__label");
     if (!label) {
       continue;
     }
@@ -479,18 +479,18 @@ function makeConnector(
   document: Document,
   note: RenderedMarginNote,
   sizerRect: DOMRect,
-  settings: CrispAnnotationsSettings,
+  settings: AI4SensorSettings,
 ): SVGSVGElement {
   const namespace = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(namespace, "svg");
-  svg.classList.add("crisp-ann-margin-connectors");
+  svg.classList.add("ai4sensor-ann-margin-connectors");
   svg.setAttribute("width", "1");
   svg.setAttribute("height", "1");
 
   const group = document.createElementNS(namespace, "g");
-  group.classList.add("crisp-ann-margin-connector");
+  group.classList.add("ai4sensor-ann-margin-connector");
   if (settings.arrowStrokeStyle === "dashed") {
-    group.classList.add("crisp-ann-margin-connector--dashed");
+    group.classList.add("ai4sensor-ann-margin-connector--dashed");
   }
 
   const wrapperRect = note.wrapper.getBoundingClientRect();
@@ -516,7 +516,7 @@ function makeConnector(
   };
 
   const shaft = document.createElementNS(namespace, "path");
-  shaft.classList.add("crisp-ann-margin-connector__shaft");
+  shaft.classList.add("ai4sensor-ann-margin-connector__shaft");
   shaft.setAttribute("d", buildMarginConnectorPath({
     side: note.side,
     style: settings.arrowStyle,
@@ -534,7 +534,7 @@ export class MarginLayoutManager {
   private refreshAllFrame: number | null = null;
   private disposed = false;
 
-  constructor(private readonly getSettings: () => CrispAnnotationsSettings) {}
+  constructor(private readonly getSettings: () => AI4SensorSettings) {}
 
   schedule(root: HTMLElement): void {
     if (this.disposed) {
@@ -698,7 +698,7 @@ export class MarginLayoutManager {
       left: noteWidths.left !== null,
       right: noteWidths.right !== null,
     };
-    const wrappers = Array.from(sizer.querySelectorAll<HTMLElement>(".crisp-ann"));
+    const wrappers = Array.from(sizer.querySelectorAll<HTMLElement>(".ai4sensor-ann"));
     if (wrappers.length === 0) {
       return;
     }
@@ -713,8 +713,8 @@ export class MarginLayoutManager {
     }> = [];
     sizer.classList.add(MARGIN_SIZER_CLASS);
     for (const wrapper of wrappers) {
-      const label = wrapper.querySelector<HTMLElement>(":scope > .crisp-ann__label");
-      const target = wrapper.querySelector<HTMLElement>(".crisp-ann__target");
+      const label = wrapper.querySelector<HTMLElement>(":scope > .ai4sensor-ann__label");
+      const target = wrapper.querySelector<HTMLElement>(".ai4sensor-ann__target");
       if (!label || !target) {
         continue;
       }
@@ -730,10 +730,10 @@ export class MarginLayoutManager {
         continue;
       }
       counts[side] += 1;
-      wrapper.classList.add("crisp-ann--margin");
+      wrapper.classList.add("ai4sensor-ann--margin");
       label.classList.add(
-        "crisp-ann-margin-item",
-        `crisp-ann-margin-item--${side}`,
+        "ai4sensor-ann-margin-item",
+        `ai4sensor-ann-margin-item--${side}`,
       );
       const noteWidth = noteWidths[side] ?? settings.marginNoteWidth;
       applyCssProps(label, {
@@ -741,7 +741,7 @@ export class MarginLayoutManager {
         bottom: "auto",
         left: "0",
         top: "0",
-        transform: "rotate(var(--crisp-ann-rotate))",
+        transform: "rotate(var(--ai4sensor-ann-rotate))",
         visibility: "hidden",
         width: `${noteWidth}px`,
       });
@@ -749,12 +749,12 @@ export class MarginLayoutManager {
     }
     recalculateBlockSpacing(
       sizer,
-      (wrapper) => !wrapper.classList.contains("crisp-ann--margin"),
+      (wrapper) => !wrapper.classList.contains("ai4sensor-ann--margin"),
     );
     // 回落到行内的标注先把正文推开，页边标注再按推开后的版面定位
     applyInlinePush(
       sizer,
-      (wrapper) => !wrapper.classList.contains("crisp-ann--margin"),
+      (wrapper) => !wrapper.classList.contains("ai4sensor-ann--margin"),
     );
     sizerRect = sizer.getBoundingClientRect();
 
@@ -860,7 +860,7 @@ export class MarginLayoutManager {
     const sizerRect = sizer.getBoundingClientRect();
     for (const side of ["left", "right"] as const) {
       const labels = Array.from(sizer.querySelectorAll<HTMLElement>(
-        `.crisp-ann-margin-item--${side}`,
+        `.ai4sensor-ann-margin-item--${side}`,
       )).sort((left, right) => (
         left.getBoundingClientRect().top - right.getBoundingClientRect().top
       ));
@@ -879,17 +879,17 @@ export class MarginLayoutManager {
       }
     }
 
-    for (const wrapper of sizer.querySelectorAll<HTMLElement>(".crisp-ann--margin")) {
+    for (const wrapper of sizer.querySelectorAll<HTMLElement>(".ai4sensor-ann--margin")) {
       for (const connector of wrapper.querySelectorAll(
-        ":scope > .crisp-ann-margin-connectors",
+        ":scope > .ai4sensor-ann-margin-connectors",
       )) {
         connector.remove();
       }
-      const label = wrapper.querySelector<HTMLElement>(":scope > .crisp-ann__label");
-      const target = wrapper.querySelector<HTMLElement>(".crisp-ann__target");
-      const side = label?.classList.contains("crisp-ann-margin-item--left")
+      const label = wrapper.querySelector<HTMLElement>(":scope > .ai4sensor-ann__label");
+      const target = wrapper.querySelector<HTMLElement>(".ai4sensor-ann__target");
+      const side = label?.classList.contains("ai4sensor-ann-margin-item--left")
         ? "left"
-        : label?.classList.contains("crisp-ann-margin-item--right")
+        : label?.classList.contains("ai4sensor-ann-margin-item--right")
           ? "right"
           : null;
       if (!label || !target || !side) {

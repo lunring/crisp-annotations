@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { App, WorkspaceLeaf } from "obsidian";
-import CrispAnnotationsPlugin from "../src/main";
+import AI4SensorPlugin from "../src/main";
 import {
-  CrispAnnotationsOutlineView,
+  AI4SensorOutlineView,
   OUTLINE_VIEW_TYPE,
 } from "../src/outline-view";
 import { DEFAULT_SETTINGS } from "../src/settings";
@@ -91,7 +91,7 @@ function createWorkspace(): TestWorkspace {
       getViewType: () => "empty",
     },
     setViewState: async () => {
-      const view = new CrispAnnotationsOutlineView(
+      const view = new AI4SensorOutlineView(
         outlineLeaf,
         () => DEFAULT_SETTINGS,
       );
@@ -164,20 +164,20 @@ function createWorkspace(): TestWorkspace {
 describe("annotation outline lifecycle", () => {
   afterEach(() => {
     vi.useRealTimers();
-    document.body.removeAttribute("data-crisp-ann-recall");
+    document.body.removeAttribute("data-ai4sensor-ann-recall");
   });
 
   it("opens with annotations from the markdown leaf that launched it", async () => {
     const { app, outlineLeaf } = createWorkspace();
     const manifest = {
       id: "crisp-annotations",
-      name: "Crisp Annotations",
+      name: "AI4Sensor",
       version: "1.4.1",
-      author: "letschips",
+      author: "AI4Sensor",
       minAppVersion: "1.5.0",
       description: "Hand-drawn inline annotations for Obsidian Markdown.",
     };
-    const plugin = new CrispAnnotationsPlugin(app, manifest);
+    const plugin = new AI4SensorPlugin(app, manifest);
     plugin.app = app;
     plugin.manifest = manifest;
 
@@ -186,7 +186,7 @@ describe("annotation outline lifecycle", () => {
     }).openAnnotationOutline();
 
     expect(outlineLeaf.view.containerEl.querySelectorAll(
-      ".crisp-ann-outline-item",
+      ".ai4sensor-ann-outline-item",
     )).toHaveLength(1);
     expect(outlineLeaf.view.containerEl.textContent).toContain("来自当前文档");
   });
@@ -195,13 +195,13 @@ describe("annotation outline lifecycle", () => {
     const { app, outlineLeaf } = createWorkspace();
     const manifest = {
       id: "crisp-annotations",
-      name: "Crisp Annotations",
+      name: "AI4Sensor",
       version: "1.5.0",
-      author: "letschips",
+      author: "AI4Sensor",
       minAppVersion: "1.8.0",
       description: "Hand-drawn inline annotations for Obsidian Markdown.",
     };
-    const plugin = new CrispAnnotationsPlugin(app, manifest);
+    const plugin = new AI4SensorPlugin(app, manifest);
     plugin.app = app;
     plugin.manifest = manifest;
     await plugin.onload();
@@ -210,7 +210,7 @@ describe("annotation outline lifecycle", () => {
       openAnnotationOutline(): Promise<void>;
     }).openAnnotationOutline();
     outlineLeaf.view.containerEl.querySelectorAll<HTMLButtonElement>(
-      ".crisp-ann-outline-scope__button",
+      ".ai4sensor-ann-outline-scope__button",
     )[1].click();
 
     expect(outlineLeaf.view.containerEl.textContent).toContain("全库标注 (1)");
@@ -225,13 +225,13 @@ describe("annotation outline lifecycle", () => {
     });
     const manifest = {
       id: "crisp-annotations",
-      name: "Crisp Annotations",
+      name: "AI4Sensor",
       version: "1.5.0",
-      author: "letschips",
+      author: "AI4Sensor",
       minAppVersion: "1.8.0",
       description: "Hand-drawn inline annotations for Obsidian Markdown.",
     };
-    const plugin = new CrispAnnotationsPlugin(app, manifest);
+    const plugin = new AI4SensorPlugin(app, manifest);
     plugin.app = app;
     plugin.manifest = manifest;
     await plugin.onload();
@@ -240,7 +240,7 @@ describe("annotation outline lifecycle", () => {
       openAnnotationOutline(): Promise<void>;
     }).openAnnotationOutline();
     outlineLeaf.view.containerEl.querySelectorAll<HTMLButtonElement>(
-      ".crisp-ann-outline-scope__button",
+      ".ai4sensor-ann-outline-scope__button",
     )[1].click();
 
     expect(outlineLeaf.view.containerEl.textContent).toContain("全库标注 (1)");
@@ -251,13 +251,13 @@ describe("annotation outline lifecycle", () => {
     const { app, outlineLeaf, vaultListeners } = createWorkspace();
     const manifest = {
       id: "crisp-annotations",
-      name: "Crisp Annotations",
+      name: "AI4Sensor",
       version: "1.5.0",
-      author: "letschips",
+      author: "AI4Sensor",
       minAppVersion: "1.8.0",
       description: "Hand-drawn inline annotations for Obsidian Markdown.",
     };
-    const plugin = new CrispAnnotationsPlugin(app, manifest);
+    const plugin = new AI4SensorPlugin(app, manifest);
     plugin.app = app;
     plugin.manifest = manifest;
     await plugin.onload();
@@ -265,7 +265,7 @@ describe("annotation outline lifecycle", () => {
       openAnnotationOutline(): Promise<void>;
     }).openAnnotationOutline();
     outlineLeaf.view.containerEl.querySelectorAll<HTMLButtonElement>(
-      ".crisp-ann-outline-scope__button",
+      ".ai4sensor-ann-outline-scope__button",
     )[1].click();
 
     const changedFile = {
@@ -292,13 +292,13 @@ describe("annotation outline lifecycle", () => {
     const { app } = createWorkspace();
     const manifest = {
       id: "crisp-annotations",
-      name: "Crisp Annotations",
+      name: "AI4Sensor",
       version: "1.5.0",
-      author: "letschips",
+      author: "AI4Sensor",
       minAppVersion: "1.8.0",
       description: "Hand-drawn inline annotations for Obsidian Markdown.",
     };
-    const plugin = new CrispAnnotationsPlugin(app, manifest);
+    const plugin = new AI4SensorPlugin(app, manifest);
     plugin.app = app;
     plugin.manifest = manifest;
     await plugin.onload();
@@ -329,13 +329,13 @@ describe("annotation outline lifecycle", () => {
     const { app, markdownLeaf, getSource } = createWorkspace();
     const manifest = {
       id: "crisp-annotations",
-      name: "Crisp Annotations",
+      name: "AI4Sensor",
       version: "1.5.1",
-      author: "letschips",
+      author: "AI4Sensor",
       minAppVersion: "1.8.0",
       description: "Hand-drawn inline annotations for Obsidian Markdown.",
     };
-    const plugin = new CrispAnnotationsPlugin(app, manifest);
+    const plugin = new AI4SensorPlugin(app, manifest);
     plugin.app = app;
     plugin.manifest = manifest;
     
@@ -394,13 +394,13 @@ describe("annotation outline lifecycle", () => {
     });
     const manifest = {
       id: "crisp-annotations",
-      name: "Crisp Annotations",
+      name: "AI4Sensor",
       version: "1.5.1",
-      author: "letschips",
+      author: "AI4Sensor",
       minAppVersion: "1.8.0",
       description: "Hand-drawn inline annotations for Obsidian Markdown.",
     };
-    const plugin = new CrispAnnotationsPlugin(app, manifest);
+    const plugin = new AI4SensorPlugin(app, manifest);
     plugin.app = app;
     plugin.manifest = manifest;
 
@@ -427,13 +427,13 @@ describe("annotation outline lifecycle", () => {
     editor.setCursor(editor.offsetToPos(annotations[0].targetFrom));
     const manifest = {
       id: "crisp-annotations",
-      name: "Crisp Annotations",
+      name: "AI4Sensor",
       version: "1.5.1",
-      author: "letschips",
+      author: "AI4Sensor",
       minAppVersion: "1.8.0",
       description: "Hand-drawn inline annotations for Obsidian Markdown.",
     };
-    const plugin = new CrispAnnotationsPlugin(app, manifest);
+    const plugin = new AI4SensorPlugin(app, manifest);
     plugin.app = app;
     plugin.manifest = manifest;
     await plugin.onload();
@@ -481,13 +481,13 @@ describe("annotation outline lifecycle", () => {
     ].join("");
     const manifest = {
       id: "crisp-annotations",
-      name: "Crisp Annotations",
+      name: "AI4Sensor",
       version: "1.5.1",
-      author: "letschips",
+      author: "AI4Sensor",
       minAppVersion: "1.8.0",
       description: "Hand-drawn inline annotations for Obsidian Markdown.",
     };
-    const plugin = new CrispAnnotationsPlugin(app, manifest);
+    const plugin = new AI4SensorPlugin(app, manifest);
     plugin.app = app;
     plugin.manifest = manifest;
     
@@ -511,9 +511,9 @@ describe("annotation outline lifecycle", () => {
       sourcePath: "Current.md",
       getSectionInfo: () => ({ text: source, lineStart: 0, lineEnd: 1 }),
     });
-    const labels = preview.querySelectorAll<HTMLElement>(".crisp-ann__label");
-    const wrappers = preview.querySelectorAll<HTMLElement>(".crisp-ann");
-    expect(wrappers[1].dataset.crispAnnFrom).toBe(
+    const labels = preview.querySelectorAll<HTMLElement>(".ai4sensor-ann__label");
+    const wrappers = preview.querySelectorAll<HTMLElement>(".ai4sensor-ann");
+    expect(wrappers[1].dataset.ai4sensorAnnFrom).toBe(
       String(findAnnotations(source)[1].from),
     );
     labels[1].dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
@@ -548,8 +548,8 @@ describe("annotation outline lifecycle", () => {
       toJSON: () => ({}),
     });
     const wrapper = document.createElement("span");
-    wrapper.className = "crisp-ann";
-    wrapper.dataset.crispAnnFrom = String(findAnnotations(source)[1].from);
+    wrapper.className = "ai4sensor-ann";
+    wrapper.dataset.ai4sensorAnnFrom = String(findAnnotations(source)[1].from);
     preview.append(wrapper);
     wrapper.getBoundingClientRect = () => ({
       top: 385,
@@ -563,17 +563,17 @@ describe("annotation outline lifecycle", () => {
       toJSON: () => ({}),
     });
     await outlineLeaf.setViewState({ type: OUTLINE_VIEW_TYPE });
-    const outline = outlineLeaf.view as CrispAnnotationsOutlineView;
+    const outline = outlineLeaf.view as AI4SensorOutlineView;
     outline.refresh(source, markdownLeaf);
     const manifest = {
       id: "crisp-annotations",
-      name: "Crisp Annotations",
+      name: "AI4Sensor",
       version: "1.5.1",
-      author: "letschips",
+      author: "AI4Sensor",
       minAppVersion: "1.8.0",
       description: "Hand-drawn inline annotations for Obsidian Markdown.",
     };
-    const plugin = new CrispAnnotationsPlugin(app, manifest);
+    const plugin = new AI4SensorPlugin(app, manifest);
     plugin.app = app;
     plugin.manifest = manifest;
 
@@ -582,7 +582,7 @@ describe("annotation outline lifecycle", () => {
     }).syncActiveAnnotationFromReading(markdownLeaf);
 
     const items = outline.containerEl.querySelectorAll<HTMLElement>(
-      ".crisp-ann-outline-item",
+      ".ai4sensor-ann-outline-item",
     );
     expect(items[0].classList.contains("is-active")).toBe(false);
     expect(items[1].classList.contains("is-active")).toBe(true);
@@ -593,13 +593,13 @@ describe("annotation outline lifecycle", () => {
     const { app } = createWorkspace();
     const manifest = {
       id: "crisp-annotations",
-      name: "Crisp Annotations",
+      name: "AI4Sensor",
       version: "1.4.1",
-      author: "letschips",
+      author: "AI4Sensor",
       minAppVersion: "1.5.0",
       description: "Hand-drawn inline annotations for Obsidian Markdown.",
     };
-    const plugin = new CrispAnnotationsPlugin(app, manifest);
+    const plugin = new AI4SensorPlugin(app, manifest);
     plugin.app = app;
     plugin.manifest = manifest;
     plugin.settings = {
@@ -607,25 +607,25 @@ describe("annotation outline lifecycle", () => {
       colorTheme: "kindle",
     };
     const appearanceDocument = document.implementation.createHTMLDocument(
-      "Crisp Annotations appearance cleanup",
+      "AI4Sensor appearance cleanup",
     );
 
     (plugin as unknown as {
       applyAppearanceSettingsToDocument(document: Document): void;
     }).applyAppearanceSettingsToDocument(appearanceDocument);
-    expect(appearanceDocument.body.getAttribute("data-crisp-ann-theme")).toBe(
+    expect(appearanceDocument.body.getAttribute("data-ai4sensor-ann-theme")).toBe(
       "kindle",
     );
-    expect(appearanceDocument.body.getAttribute("data-crisp-ann-recall")).toBe(
+    expect(appearanceDocument.body.getAttribute("data-ai4sensor-ann-recall")).toBe(
       "false",
     );
 
     plugin.onunload();
 
-    expect(appearanceDocument.body.hasAttribute("data-crisp-ann-theme")).toBe(
+    expect(appearanceDocument.body.hasAttribute("data-ai4sensor-ann-theme")).toBe(
       false,
     );
-    expect(appearanceDocument.body.hasAttribute("data-crisp-ann-recall")).toBe(
+    expect(appearanceDocument.body.hasAttribute("data-ai4sensor-ann-recall")).toBe(
       false,
     );
   });
@@ -634,19 +634,19 @@ describe("annotation outline lifecycle", () => {
     const { app } = createWorkspace();
     const manifest = {
       id: "crisp-annotations",
-      name: "Crisp Annotations",
+      name: "AI4Sensor",
       version: "1.5.1",
-      author: "letschips",
+      author: "AI4Sensor",
       minAppVersion: "1.8.0",
       description: "Hand-drawn inline annotations for Obsidian Markdown.",
     };
-    const plugin = new CrispAnnotationsPlugin(app, manifest);
+    const plugin = new AI4SensorPlugin(app, manifest);
     plugin.app = app;
     plugin.manifest = manifest;
     const firstDocument = document.implementation.createHTMLDocument("first");
     const secondDocument = document.implementation.createHTMLDocument("second");
-    firstDocument.body.innerHTML = '<span class="crisp-ann__label is-masked">One</span>';
-    secondDocument.body.innerHTML = '<span class="crisp-ann__label is-revealed">Two</span>';
+    firstDocument.body.innerHTML = '<span class="ai4sensor-ann__label is-masked">One</span>';
+    secondDocument.body.innerHTML = '<span class="ai4sensor-ann__label is-revealed">Two</span>';
     const privatePlugin = plugin as unknown as {
       applyAppearanceSettingsToDocument(document: Document): void;
       setRecallMode(enabled: boolean, announce?: boolean): Promise<void>;
@@ -657,7 +657,7 @@ describe("annotation outline lifecycle", () => {
     await privatePlugin.setRecallMode(true, false);
 
     for (const appearanceDocument of [firstDocument, secondDocument]) {
-      expect(appearanceDocument.body.getAttribute("data-crisp-ann-recall")).toBe("true");
+      expect(appearanceDocument.body.getAttribute("data-ai4sensor-ann-recall")).toBe("true");
       expect(appearanceDocument.querySelector(".is-masked, .is-revealed")).toBeNull();
     }
     expect(plugin.settings.recallMode).toBe(true);
@@ -668,13 +668,13 @@ describe("annotation outline lifecycle", () => {
     const { app, markdownLeaf, listeners } = createWorkspace();
     const manifest = {
       id: "crisp-annotations",
-      name: "Crisp Annotations",
+      name: "AI4Sensor",
       version: "1.4.15",
-      author: "letschips",
+      author: "AI4Sensor",
       minAppVersion: "1.5.0",
       description: "Hand-drawn inline annotations for Obsidian Markdown.",
     };
-    const plugin = new CrispAnnotationsPlugin(app, manifest);
+    const plugin = new AI4SensorPlugin(app, manifest);
     plugin.app = app;
     plugin.manifest = manifest;
     await plugin.onload();

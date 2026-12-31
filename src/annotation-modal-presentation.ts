@@ -1,4 +1,4 @@
-import type { CrispAnnotationsSettings } from "./settings";
+import type { AI4SensorSettings } from "./settings";
 
 export interface AnnotationModalPresentation {
   placementDescription: string;
@@ -6,14 +6,14 @@ export interface AnnotationModalPresentation {
   summary: string;
 }
 
-const LAYOUT_LABELS: Record<CrispAnnotationsSettings["annotationLayout"], string> = {
+const LAYOUT_LABELS: Record<AI4SensorSettings["annotationLayout"], string> = {
   inline: "内联",
   "smart-margins": "智能页边",
   "left-margin": "左侧页边",
   "right-margin": "右侧页边",
 };
 
-const ARROW_LABELS: Record<CrispAnnotationsSettings["arrowStyle"], string> = {
+const ARROW_LABELS: Record<AI4SensorSettings["arrowStyle"], string> = {
   "hand-drawn": "手绘",
   straight: "直线",
   "custom-curve": "自定义曲线",
@@ -22,19 +22,19 @@ const ARROW_LABELS: Record<CrispAnnotationsSettings["arrowStyle"], string> = {
   "double-underline": "双线",
 };
 
-const STROKE_LABELS: Record<CrispAnnotationsSettings["arrowStrokeStyle"], string> = {
+const STROKE_LABELS: Record<AI4SensorSettings["arrowStrokeStyle"], string> = {
   solid: "实线",
   dashed: "虚线",
 };
 
-const FONT_LABELS: Record<CrispAnnotationsSettings["annotationFontMode"], string> = {
+const FONT_LABELS: Record<AI4SensorSettings["annotationFontMode"], string> = {
   handwritten: "内置手写体",
   body: "跟随正文",
   custom: "自定义字体",
 };
 
 export function buildAnnotationModalPresentation(
-  settings: CrispAnnotationsSettings,
+  settings: AI4SensorSettings,
 ): AnnotationModalPresentation {
   const usesMargins = settings.annotationLayout !== "inline";
   return {

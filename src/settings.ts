@@ -49,13 +49,13 @@ export const COLOR_THEMES = [
 export type ColorTheme = typeof COLOR_THEMES[number];
 
 export const COLOR_THEME_LABELS: Record<ColorTheme, string> = {
-  modern: "Classic Crisp",
+  modern: "Classic",
   morandi: "Morandi Muted",
   kindle: "Kindle Paper",
   cyberpunk: "Cyberpunk Neon",
 };
 
-export interface CrispAnnotationsSettings {
+export interface AI4SensorSettings {
   defaultPlace: AnnotationPlace;
   defaultColor: AnnotationColor;
   defaultMark: boolean;
@@ -76,7 +76,7 @@ export interface CrispAnnotationsSettings {
   recallMode: boolean;
 }
 
-export const DEFAULT_SETTINGS: CrispAnnotationsSettings = {
+export const DEFAULT_SETTINGS: AI4SensorSettings = {
   defaultPlace: "bottom",
   defaultColor: "amber",
   defaultMark: true,
@@ -109,7 +109,7 @@ export function normalizeHexColor(value: string): string | null {
   return `#${digits}`;
 }
 
-export function normalizeSettings(value: unknown): CrispAnnotationsSettings {
+export function normalizeSettings(value: unknown): AI4SensorSettings {
   const candidate = value && typeof value === "object"
     ? value as Record<string, unknown>
     : {};

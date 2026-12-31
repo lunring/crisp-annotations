@@ -1,5 +1,5 @@
 import { findAnnotationAt } from "./annotation-syntax";
-import { CRISP_ANNOTATION_ICON_NAME } from "./icons";
+import { AI4SENSOR_ANNOTATION_ICON_NAME } from "./icons";
 
 interface AnnotationMenuItem {
   setTitle(title: string): AnnotationMenuItem;
@@ -36,7 +36,7 @@ export function addAnnotationContextMenuItem<TEditor extends AnnotationEditor>(
   const mainTitle = existing ? "编辑标注" : "添加标注";
   menu.addItem((item) => item
     .setTitle(mainTitle)
-    .setIcon(CRISP_ANNOTATION_ICON_NAME)
+    .setIcon(AI4SENSOR_ANNOTATION_ICON_NAME)
     .setSection("action")
     .onClick(() => open(editor)));
 

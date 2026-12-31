@@ -11,7 +11,7 @@ import {
   type AnnotationSpec,
 } from "./annotation-syntax";
 import { buildAnnotationModalPresentation } from "./annotation-modal-presentation";
-import type { CrispAnnotationsSettings } from "./settings";
+import type { AI4SensorSettings } from "./settings";
 import { COLOR_LABELS, PLACE_LABELS } from "./constants";
 
 export class AnnotationModal extends Modal {
@@ -23,7 +23,7 @@ export class AnnotationModal extends Modal {
     app: App,
     initial: AnnotationSpec,
     private readonly editing: boolean,
-    private readonly settings: CrispAnnotationsSettings,
+    private readonly settings: AI4SensorSettings,
     private readonly onOpenSettings: () => void,
     private readonly onSubmit: (spec: AnnotationSpec) => void,
   ) {
@@ -33,15 +33,15 @@ export class AnnotationModal extends Modal {
 
   onOpen(): void {
     this.setTitle(this.editing ? "编辑标注" : "添加标注");
-    this.modalEl.addClass("crisp-ann-dialog");
-    this.contentEl.addClass("crisp-ann-modal");
+    this.modalEl.addClass("ai4sensor-ann-dialog");
+    this.contentEl.addClass("ai4sensor-ann-modal");
     const presentation = buildAnnotationModalPresentation(this.settings);
 
     new Setting(this.contentEl)
       .setName("笔记")
       .setDesc("阅读模式下显示的简短标签。")
-      .setClass("crisp-ann-modal__field")
-      .setClass("crisp-ann-modal__field--note")
+      .setClass("ai4sensor-ann-modal__field")
+      .setClass("ai4sensor-ann-modal__field--note")
       .addTextArea((text) => {
         this.noteInput = text;
         text
@@ -52,28 +52,28 @@ export class AnnotationModal extends Modal {
             this.setError("");
           });
         text.inputEl.rows = 2;
-        text.inputEl.addClass("crisp-ann-modal__note");
+        text.inputEl.addClass("ai4sensor-ann-modal__note");
         text.inputEl.focus();
       });
 
     this.errorEl = this.contentEl.createDiv({
-      cls: "crisp-ann-modal__error",
+      cls: "ai4sensor-ann-modal__error",
       attr: {
         "aria-live": "polite",
       },
     });
 
-    const choiceSection = this.contentEl.createDiv("crisp-ann-modal__choices");
+    const choiceSection = this.contentEl.createDiv("ai4sensor-ann-modal__choices");
 
     // Placement 3x3 Compass Grid
     const placeSetting = new Setting(choiceSection)
       .setName(presentation.placementName)
       .setDesc(presentation.placementDescription)
-      .setClass("crisp-ann-modal__field")
-      .setClass("crisp-ann-modal__field--compass");
+      .setClass("ai4sensor-ann-modal__field")
+      .setClass("ai4sensor-ann-modal__field--compass");
 
-    const compassContainer = placeSetting.settingEl.createDiv("crisp-ann-modal__compass-container");
-    const compassGrid = compassContainer.createDiv("crisp-ann-modal__compass-grid");
+    const compassContainer = placeSetting.settingEl.createDiv("ai4sensor-ann-modal__compass-container");
+    const compassGrid = compassContainer.createDiv("ai4sensor-ann-modal__compass-grid");
 
     const compassCells: Array<{ place: AnnotationPlace | "center"; icon: string }> = [
       { place: "top-left", icon: "↖" },
@@ -91,13 +91,13 @@ export class AnnotationModal extends Modal {
 
     for (const cell of compassCells) {
       if (cell.place === "center") {
-        const centerEl = compassGrid.createDiv("crisp-ann-modal__compass-btn crisp-ann-modal__compass-btn--center");
-        centerEl.createSpan({ cls: "crisp-ann-modal__compass-target", text: "== Text ==" });
+        const centerEl = compassGrid.createDiv("ai4sensor-ann-modal__compass-btn ai4sensor-ann-modal__compass-btn--center");
+        centerEl.createSpan({ cls: "ai4sensor-ann-modal__compass-target", text: "== Text ==" });
         continue;
       }
       const place: AnnotationPlace = cell.place;
       const btn = compassGrid.createEl("button", {
-        cls: `crisp-ann-modal__compass-btn${place === this.draft.place ? " is-selected" : ""}`,
+        cls: `ai4sensor-ann-modal__compass-btn${place === this.draft.place ? " is-selected" : ""}`,
         attr: {
           type: "button",
           title: PLACE_LABELS[place],
@@ -105,7 +105,7 @@ export class AnnotationModal extends Modal {
           "aria-pressed": String(place === this.draft.place),
         },
       });
-      btn.createSpan({ cls: "crisp-ann-modal__compass-icon", text: cell.icon });
+      btn.createSpan({ cls: "ai4sensor-ann-modal__compass-icon", text: cell.icon });
       btn.addEventListener("click", () => {
         this.draft.place = place;
         for (const [p, b] of placeButtons) {
@@ -121,16 +121,16 @@ export class AnnotationModal extends Modal {
     const colorSetting = new Setting(choiceSection)
       .setName("颜色")
       .setDesc("随标注一起保存。")
-      .setClass("crisp-ann-modal__field");
+      .setClass("ai4sensor-ann-modal__field");
 
-    const colorContainer = colorSetting.controlEl.createDiv("crisp-ann-modal__color-container");
-    const colorSwatches = colorContainer.createDiv("crisp-ann-modal__color-swatches");
+    const colorContainer = colorSetting.controlEl.createDiv("ai4sensor-ann-modal__color-container");
+    const colorSwatches = colorContainer.createDiv("ai4sensor-ann-modal__color-swatches");
     const swatchButtons: Map<AnnotationColor, HTMLButtonElement> = new Map();
 
     for (const color of ANNOTATION_COLORS) {
       const selected = color === this.draft.color;
       const swatch = colorSwatches.createEl("button", {
-        cls: `crisp-ann-modal__color-swatch${color === this.draft.color ? " is-selected" : ""}`,
+        cls: `ai4sensor-ann-modal__color-swatch${color === this.draft.color ? " is-selected" : ""}`,
         attr: {
           type: "button",
           "aria-label": `${COLOR_LABELS[color]} annotation color`,
@@ -138,11 +138,11 @@ export class AnnotationModal extends Modal {
         },
       });
       swatch.createSpan({
-        cls: "crisp-ann-modal__color-dot",
+        cls: "ai4sensor-ann-modal__color-dot",
         attr: { "data-color": color },
       });
       swatch.createSpan({
-        cls: "crisp-ann-modal__color-text",
+        cls: "ai4sensor-ann-modal__color-text",
         text: COLOR_LABELS[color],
       });
       swatch.addEventListener("click", () => {
@@ -159,7 +159,7 @@ export class AnnotationModal extends Modal {
     new Setting(this.contentEl)
       .setName("高亮标注目标")
       .setDesc("当目标本身已有填充时可关闭。")
-      .setClass("crisp-ann-modal__highlight")
+      .setClass("ai4sensor-ann-modal__highlight")
       .addToggle((toggle) => toggle
         .setValue(this.draft.mark)
         .onChange((value) => {
@@ -168,23 +168,23 @@ export class AnnotationModal extends Modal {
 
     const appearanceDescription = this.contentEl.ownerDocument.createDocumentFragment();
     const chips = this.contentEl.ownerDocument.createElement("div");
-    chips.className = "crisp-ann-modal__appearance-chips";
+    chips.className = "ai4sensor-ann-modal__appearance-chips";
     appearanceDescription.append(chips);
     for (const label of presentation.summary.split(" · ")) {
       const chip = this.contentEl.ownerDocument.createElement("span");
-      chip.className = "crisp-ann-modal__appearance-chip";
+      chip.className = "ai4sensor-ann-modal__appearance-chip";
       chip.textContent = label;
       chips.append(chip);
     }
     const appearanceHint = this.contentEl.ownerDocument.createElement("div");
-    appearanceHint.className = "crisp-ann-modal__appearance-hint";
+    appearanceHint.className = "ai4sensor-ann-modal__appearance-hint";
     appearanceHint.textContent = "全局阅读外观";
     appearanceDescription.append(appearanceHint);
 
     new Setting(this.contentEl)
       .setName("阅读外观")
       .setDesc(appearanceDescription)
-      .setClass("crisp-ann-modal__appearance")
+      .setClass("ai4sensor-ann-modal__appearance")
       .addButton((button) => button
         .setButtonText("外观")
         .onClick(() => {
@@ -192,7 +192,7 @@ export class AnnotationModal extends Modal {
         }));
 
     new Setting(this.contentEl)
-      .setClass("crisp-ann-modal__footer")
+      .setClass("ai4sensor-ann-modal__footer")
       .addButton((button) => button
         .setButtonText("取消")
         .onClick(() => this.close()))
@@ -225,7 +225,7 @@ export class AnnotationModal extends Modal {
     }
     this.errorEl.textContent = message;
     this.errorEl.classList.toggle(
-      "crisp-ann-modal__error--visible",
+      "ai4sensor-ann-modal__error--visible",
       Boolean(message),
     );
   }

@@ -25,8 +25,8 @@ describe("blockSpacingClasses", () => {
   it("preserves both top and bottom spacing for mixed annotations in one block", () => {
     expect(blockSpacingClasses(["top-right", "bottom-left", "right"]))
       .toEqual([
-        "crisp-ann-block--space-top",
-        "crisp-ann-block--space-bottom",
+        "ai4sensor-ann-block--space-top",
+        "ai4sensor-ann-block--space-bottom",
       ]);
   });
 
@@ -37,21 +37,21 @@ describe("blockSpacingClasses", () => {
   it("rebuilds shared block spacing and removes stale classes", () => {
     const sizer = document.createElement("div");
     sizer.innerHTML = [
-      '<p class="crisp-ann-block--space-top">',
-      '<span class="crisp-ann crisp-ann--top-right"></span>',
-      '<span class="crisp-ann crisp-ann--bottom-left"></span>',
+      '<p class="ai4sensor-ann-block--space-top">',
+      '<span class="ai4sensor-ann ai4sensor-ann--top-right"></span>',
+      '<span class="ai4sensor-ann ai4sensor-ann--bottom-left"></span>',
       "</p>",
     ].join("");
     const block = sizer.querySelector("p");
 
     recalculateBlockSpacing(sizer, () => true);
-    expect(block?.classList.contains("crisp-ann-block--space-top")).toBe(true);
-    expect(block?.classList.contains("crisp-ann-block--space-bottom")).toBe(true);
+    expect(block?.classList.contains("ai4sensor-ann-block--space-top")).toBe(true);
+    expect(block?.classList.contains("ai4sensor-ann-block--space-bottom")).toBe(true);
 
     block?.replaceChildren();
     recalculateBlockSpacing(sizer, () => true);
-    expect(block?.classList.contains("crisp-ann-block--space-top")).toBe(false);
-    expect(block?.classList.contains("crisp-ann-block--space-bottom")).toBe(false);
+    expect(block?.classList.contains("ai4sensor-ann-block--space-top")).toBe(false);
+    expect(block?.classList.contains("ai4sensor-ann-block--space-bottom")).toBe(false);
   });
 });
 
@@ -159,12 +159,12 @@ describe("MarginLayoutManager dispose safety", () => {
     const sizer = document.createElement("div");
     sizer.className = "markdown-preview-sizer";
     const wrapper = document.createElement("span");
-    wrapper.className = "crisp-ann crisp-ann--right";
+    wrapper.className = "ai4sensor-ann ai4sensor-ann--right";
     const target = document.createElement("mark");
-    target.className = "crisp-ann__target";
+    target.className = "ai4sensor-ann__target";
     const label = document.createElement("span");
     label.id = "right-note";
-    label.className = "crisp-ann__label";
+    label.className = "ai4sensor-ann__label";
     wrapper.append(target, label);
     sizer.append(wrapper);
     view.append(sizer);
@@ -237,7 +237,7 @@ describe("MarginLayoutManager dispose safety", () => {
     }));
     manager.schedule(sizer);
 
-    expect(wrapper.classList.contains("crisp-ann--margin")).toBe(false);
+    expect(wrapper.classList.contains("ai4sensor-ann--margin")).toBe(false);
 
     manager.destroy();
     pane.remove();
@@ -303,11 +303,11 @@ describe("MarginLayoutManager dispose safety", () => {
     const sizer = document.createElement("div");
     sizer.className = "markdown-preview-sizer";
     sizer.innerHTML = [
-      '<p><span class="crisp-ann crisp-ann--margin">',
-      '<span class="crisp-ann__label"></span>',
-      '<svg class="crisp-ann-margin-connectors"></svg>',
-      '<svg class="crisp-ann-margin-connectors"></svg>',
-      '<svg class="crisp-ann-margin-connectors"></svg>',
+      '<p><span class="ai4sensor-ann ai4sensor-ann--margin">',
+      '<span class="ai4sensor-ann__label"></span>',
+      '<svg class="ai4sensor-ann-margin-connectors"></svg>',
+      '<svg class="ai4sensor-ann-margin-connectors"></svg>',
+      '<svg class="ai4sensor-ann-margin-connectors"></svg>',
       "</span></p>",
     ].join("");
     view.append(sizer);
@@ -316,7 +316,7 @@ describe("MarginLayoutManager dispose safety", () => {
     manager.schedule(sizer);
     manager.destroy();
 
-    expect(sizer.querySelectorAll(".crisp-ann-margin-connectors")).toHaveLength(0);
+    expect(sizer.querySelectorAll(".ai4sensor-ann-margin-connectors")).toHaveLength(0);
     view.remove();
   });
 });

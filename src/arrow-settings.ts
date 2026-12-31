@@ -5,21 +5,21 @@ import {
 import type {
   ArrowStrokeStyle,
   ArrowStyle,
-  CrispAnnotationsSettings,
+  AI4SensorSettings,
 } from "./settings";
 import { buildCoiledSpiralPath } from "./spiral-geometry";
 
-export const ANNOTATION_CUSTOM_COLOR_PROPERTY = "--crisp-ann-custom-color";
+export const ANNOTATION_CUSTOM_COLOR_PROPERTY = "--ai4sensor-ann-custom-color";
 
 export const ARROW_MASK_PROPERTIES: Record<AnnotationPlace, string> = {
-  top: "--crisp-ann-arrow-mask-top",
-  "top-right": "--crisp-ann-arrow-mask-top-right",
-  right: "--crisp-ann-arrow-mask-right",
-  "bottom-right": "--crisp-ann-arrow-mask-bottom-right",
-  bottom: "--crisp-ann-arrow-mask-bottom",
-  "bottom-left": "--crisp-ann-arrow-mask-bottom-left",
-  left: "--crisp-ann-arrow-mask-left",
-  "top-left": "--crisp-ann-arrow-mask-top-left",
+  top: "--ai4sensor-ann-arrow-mask-top",
+  "top-right": "--ai4sensor-ann-arrow-mask-top-right",
+  right: "--ai4sensor-ann-arrow-mask-right",
+  "bottom-right": "--ai4sensor-ann-arrow-mask-bottom-right",
+  bottom: "--ai4sensor-ann-arrow-mask-bottom",
+  "bottom-left": "--ai4sensor-ann-arrow-mask-bottom-left",
+  left: "--ai4sensor-ann-arrow-mask-left",
+  "top-left": "--ai4sensor-ann-arrow-mask-top-left",
 };
 
 interface Point {
@@ -227,7 +227,7 @@ export function buildArrowSvg(
 
 function arrowMaskUrl(
   place: AnnotationPlace,
-  settings: CrispAnnotationsSettings,
+  settings: AI4SensorSettings,
 ): string {
   const svg = buildArrowSvg(
     place,
@@ -247,7 +247,7 @@ export function clearArrowAppearanceSettings(style: AppearanceStyle): void {
 
 export function applyArrowAppearanceSettings(
   style: AppearanceStyle,
-  settings: CrispAnnotationsSettings,
+  settings: AI4SensorSettings,
 ): void {
   style.setProperty(ANNOTATION_CUSTOM_COLOR_PROPERTY, settings.customColor);
   const usesBuiltInMask = settings.arrowStyle === "hand-drawn"

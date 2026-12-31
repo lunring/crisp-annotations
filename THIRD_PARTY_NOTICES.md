@@ -2,7 +2,7 @@
 
 ## neat-annotations
 
-Crisp Annotations adapts the directional layout, color approach, and hand-drawn arrow-mask idea from [syabro/neat-annotations](https://github.com/syabro/neat-annotations).
+AI4Sensor adapts the directional layout, color approach, and hand-drawn arrow-mask idea from [syabro/neat-annotations](https://github.com/syabro/neat-annotations).
 
 Copyright (c) 2026 Maxim Syabro
 

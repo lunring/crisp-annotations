@@ -1,11 +1,11 @@
-import type { CrispAnnotationsSettings } from "./settings";
+import type { AI4SensorSettings } from "./settings";
 
-export const ANNOTATION_FONT_OVERRIDE_PROPERTY = "--crisp-ann-font-override";
+export const ANNOTATION_FONT_OVERRIDE_PROPERTY = "--ai4sensor-ann-font-override";
 
 type FontStyle = Pick<CSSStyleDeclaration, "removeProperty" | "setProperty">;
 
 function resolveAnnotationFontOverride(
-  settings: CrispAnnotationsSettings,
+  settings: AI4SensorSettings,
 ): string | null {
   if (settings.annotationFontMode === "body") {
     return "var(--font-text)";
@@ -22,7 +22,7 @@ export function clearAnnotationFontSettings(style: FontStyle): void {
 
 export function applyAnnotationFontSettings(
   style: FontStyle,
-  settings: CrispAnnotationsSettings,
+  settings: AI4SensorSettings,
 ): void {
   const override = resolveAnnotationFontOverride(settings);
   if (override) {

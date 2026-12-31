@@ -1,5 +1,5 @@
 {
-  "name": "crisp-annotations",
+  "name": "ai4sensor",
   "version": "1.6.0",
   "description": "Hand-drawn inline annotations for Obsidian Markdown.",
   "main": "main.js",
@@ -17,7 +17,7 @@
     "highlights",
     "margin-notes"
   ],
-  "author": "小红书 letschips",
+  "author": "AI4Sensor",
   "license": "MIT",
   "devDependencies": {
     "@codemirror/state": "6.5.0",

@@ -28,8 +28,8 @@ class AnnotationPreviewWidget extends WidgetType {
   toDOM(view: EditorView): HTMLElement {
     const element = view.dom.ownerDocument.createElement("span");
     element.className = [
-      "crisp-ann-editor-badge",
-      `crisp-ann-editor-badge--${this.color}`,
+      "ai4sensor-ann-editor-badge",
+      `ai4sensor-ann-editor-badge--${this.color}`,
     ].join(" ");
     element.setAttribute("aria-label", `Annotation: ${this.note}`);
     element.title = this.note;
@@ -99,11 +99,11 @@ export function createAnnotationEditorExtension(
           continue;
         }
         const targetClasses = [
-          "crisp-ann-editor-target",
-          `crisp-ann-editor-target--${range.color}`,
+          "ai4sensor-ann-editor-target",
+          `ai4sensor-ann-editor-target--${range.color}`,
         ];
         if (!range.mark) {
-          targetClasses.push("crisp-ann-editor-target--no-mark");
+          targetClasses.push("ai4sensor-ann-editor-target--no-mark");
         }
         builder.add(
           targetFrom,
@@ -111,7 +111,7 @@ export function createAnnotationEditorExtension(
           Decoration.mark({
             class: targetClasses.join(" "),
             attributes: {
-              "data-crisp-ann-place": range.place,
+              "data-ai4sensor-ann-place": range.place,
               title: range.note,
             },
           }),

@@ -24,20 +24,20 @@ export class QuickAnnotationModal extends Modal {
   onOpen(): void {
     const { contentEl, modalEl } = this;
     contentEl.empty();
-    modalEl.addClass("crisp-ann-quick-modal");
+    modalEl.addClass("ai4sensor-ann-quick-modal");
 
     contentEl.createEl("h3", {
-      cls: "crisp-ann-quick-modal__title",
+      cls: "ai4sensor-ann-quick-modal__title",
       text: "快速标注",
     });
 
     contentEl.createDiv({
-      cls: "crisp-ann-quick-modal__target",
+      cls: "ai4sensor-ann-quick-modal__target",
       text: `目标: "${this.targetText}"`,
     });
 
     new Setting(contentEl)
-      .setClass("crisp-ann-quick-modal__field")
+      .setClass("ai4sensor-ann-quick-modal__field")
       .addText((text) => {
         this.inputComponent = text;
         text
@@ -47,7 +47,7 @@ export class QuickAnnotationModal extends Modal {
             this.noteValue = val;
             this.clearError();
           });
-        text.inputEl.addClass("crisp-ann-quick-modal__input");
+        text.inputEl.addClass("ai4sensor-ann-quick-modal__input");
         text.inputEl.addEventListener("keydown", (evt: KeyboardEvent) => {
           if (evt.key === "Enter") {
             evt.preventDefault();
@@ -57,11 +57,11 @@ export class QuickAnnotationModal extends Modal {
       });
 
     this.errorEl = contentEl.createDiv({
-      cls: "crisp-ann-quick-modal__error",
+      cls: "ai4sensor-ann-quick-modal__error",
       attr: { "aria-live": "polite" },
     });
 
-    const footerEl = contentEl.createDiv("crisp-ann-quick-modal__footer");
+    const footerEl = contentEl.createDiv("ai4sensor-ann-quick-modal__footer");
     const cancelBtn = footerEl.createEl("button", { text: "取消" });
     cancelBtn.addEventListener("click", () => this.close());
 

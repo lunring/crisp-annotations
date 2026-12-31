@@ -4,20 +4,20 @@ let annotationSequence = 0;
 
 function nextAnnotationLabelId(ownerDocument: Document): string {
   annotationSequence += 1;
-  let id = `crisp-ann-note-${annotationSequence}`;
+  let id = `ai4sensor-ann-note-${annotationSequence}`;
   while (ownerDocument.getElementById(id)) {
     annotationSequence += 1;
-    id = `crisp-ann-note-${annotationSequence}`;
+    id = `ai4sensor-ann-note-${annotationSequence}`;
   }
   return id;
 }
 
 function blockSpacingClass(place: string): string | null {
   if (place.startsWith("top")) {
-    return "crisp-ann-block--space-top";
+    return "ai4sensor-ann-block--space-top";
   }
   if (place.startsWith("bottom")) {
-    return "crisp-ann-block--space-bottom";
+    return "ai4sensor-ann-block--space-bottom";
   }
   return null;
 }
@@ -28,7 +28,7 @@ interface AnnotationMaskState {
 }
 
 function isRecallModeEnabled(label: HTMLElement): boolean {
-  return label.ownerDocument.body.getAttribute("data-crisp-ann-recall") === "true";
+  return label.ownerDocument.body.getAttribute("data-ai4sensor-ann-recall") === "true";
 }
 
 function captureMaskState(label: HTMLElement): AnnotationMaskState {
@@ -70,12 +70,12 @@ export function resetAnnotationMaskState(
   recallMode: boolean,
 ): void {
   for (const label of ownerDocument.querySelectorAll<HTMLElement>(
-    ".crisp-ann__label.is-revealed, .crisp-ann__label.is-masked",
+    ".ai4sensor-ann__label.is-revealed, .ai4sensor-ann__label.is-masked",
   )) {
     label.classList.remove("is-revealed", "is-masked");
   }
   for (const label of ownerDocument.querySelectorAll<HTMLElement>(
-    '.crisp-ann__label[aria-pressed]',
+    '.ai4sensor-ann__label[aria-pressed]',
   )) {
     label.setAttribute("aria-pressed", String(!recallMode));
   }
@@ -94,7 +94,7 @@ export function renderAnnotationsInElement(
   let rendered = 0;
   const marks = Array.from(root.querySelectorAll<HTMLElement>("mark"));
   for (const mark of marks) {
-    if (mark.classList.contains("crisp-ann__target")) {
+    if (mark.classList.contains("ai4sensor-ann__target")) {
       continue;
     }
     const directiveNode = mark.nextSibling;
@@ -111,21 +111,21 @@ export function renderAnnotationsInElement(
     const ownerDocument = mark.ownerDocument;
     const wrapper = ownerDocument.createElement("span");
     wrapper.classList.add(
-      "crisp-ann",
-      `crisp-ann--${annotation.spec.place}`,
-      `crisp-ann--${annotation.spec.color}`,
+      "ai4sensor-ann",
+      `ai4sensor-ann--${annotation.spec.place}`,
+      `ai4sensor-ann--${annotation.spec.color}`,
     );
     if (!annotation.spec.mark) {
-      wrapper.classList.add("crisp-ann--no-mark");
+      wrapper.classList.add("ai4sensor-ann--no-mark");
     }
 
     const label = ownerDocument.createElement("span");
-    label.className = "crisp-ann__label";
+    label.className = "ai4sensor-ann__label";
     label.id = nextAnnotationLabelId(ownerDocument);
     label.setAttribute("role", "note");
     label.textContent = annotation.spec.note;
     if (onEdit) {
-      label.classList.add("crisp-ann__label--editable");
+      label.classList.add("ai4sensor-ann__label--editable");
       label.setAttribute("role", "button");
       label.setAttribute("aria-keyshortcuts", "Enter Space Shift+Enter");
       label.tabIndex = 0;
@@ -167,7 +167,7 @@ export function renderAnnotationsInElement(
     }
 
     const block = mark.closest<HTMLElement>("p, li, td, th, blockquote");
-    block?.classList.add("crisp-ann-block");
+    block?.classList.add("ai4sensor-ann-block");
     const spacingClass = blockSpacingClass(annotation.spec.place);
     if (spacingClass) {
       block?.classList.add(spacingClass);
@@ -175,7 +175,7 @@ export function renderAnnotationsInElement(
 
     mark.parentNode?.insertBefore(wrapper, mark);
     wrapper.append(mark, label);
-    mark.classList.add("crisp-ann__target");
+    mark.classList.add("ai4sensor-ann__target");
     mark.setAttribute("aria-describedby", label.id);
 
     const directiveLength = annotation.directiveTo - annotation.directiveFrom;

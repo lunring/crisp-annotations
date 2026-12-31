@@ -1,4 +1,4 @@
-# Crisp Annotations
+# AI4Sensor
 
 Adds hand-drawn arrows and handwritten-style notes to inline Markdown highlights in Obsidian.
 
@@ -14,24 +14,19 @@ Adds hand-drawn arrows and handwritten-style notes to inline Markdown highlights
 ## Installation
 
 1. Open Obsidian -> Settings -> Community plugins.
-2. Turn off Safe Mode and search for `Crisp Annotations`.
+2. Turn off Safe Mode and search for `AI4Sensor`.
 3. Click Install and then Enable.
 
 ## How to Use
 
 1. Select one or more lines of text in editing mode.
-2. Right-click and select `Add annotation`, or run `Crisp Annotations: Add or edit annotation` from the command palette.
+2. Right-click and select `Add annotation`, or run `AI4Sensor: Add or edit annotation` from the command palette.
 3. Fill in the note, choose place direction, color, and whether to keep the mark.
 4. Switch to reading mode to view the rendered hand-drawn annotation.
 
-## Developer Policy & Network Disclosure
-
-- **Optional Premium Features & License Activation**: Core annotation reading, rendering, and outline features are free to use. Premium visual customization options can be unlocked with an offline/online Crisp Suite license code.
-- **Network Requests**: When validating a license code, an HTTPS request is sent to `https://crisp-license.helloherve-xsn.workers.dev/api/verify-device` solely for device count registration. If offline, the plugin falls back to local offline Ed25519 cryptographic verification. No vault note contents or private data are ever sent over the network.
-
 ---
 
-# Crisp Annotations (中文说明)
+# AI4Sensor (中文说明)
 
 在 Obsidian 中把普通高亮扩展成带手绘箭头的行内标注。编辑模式保留可读、可移植的 Markdown；阅读模式渲染方向、颜色、箭头和手写标签。
 
@@ -39,12 +34,12 @@ Adds hand-drawn arrows and handwritten-style notes to inline Markdown highlights
 
 1. 解压 ZIP，得到 `crisp-annotations` 文件夹。
 2. 把整个文件夹放进仓库的 `.obsidian/plugins/` 目录。
-3. 打开 Obsidian → 设置 → 第三方插件，启用 `Crisp Annotations`。
+3. 打开 Obsidian → 设置 → 第三方插件，启用 `AI4Sensor`。
 
 ## 推荐用法
 
 1. 在编辑模式选择一段文字；可跨行选择。
-2. 右键并选择 `Add annotation`，或从命令面板运行 `Crisp Annotations: Add or edit annotation`。
+2. 右键并选择 `Add annotation`，或从命令面板运行 `AI4Sensor: Add or edit annotation`。
 3. 填写短注释，选择方向、颜色和是否保留高亮。
 4. 切换到阅读模式查看完整效果。
 
@@ -54,17 +49,17 @@ Adds hand-drawn arrows and handwritten-style notes to inline Markdown highlights
 
 光标进入已有标注时，再运行同一个命令可编辑。右键菜单会按当前状态显示 `Edit annotation`、开关目标高亮和 `Remove annotation`，移除时保留原文字。
 
-如果只想快速写一句话，可运行 `Crisp Annotations: Quick annotation`：弹出轻量单行输入框，按 Enter 即可完成，并复用最近一次方向、颜色和高亮选择。
+如果只想快速写一句话，可运行 `AI4Sensor: Quick annotation`：弹出轻量单行输入框，按 Enter 即可完成，并复用最近一次方向、颜色和高亮选择。
 
 ## 标注中心与导出
 
-- 运行 `Crisp Annotations: Open annotation center`，可在右侧边栏切换查看“当前文档”或“整个仓库”的标注。
+- 运行 `AI4Sensor: Open annotation center`，可在右侧边栏切换查看“当前文档”或“整个仓库”的标注。
 - 全库模式支持搜索原文、标注内容和文件路径，也可以按颜色筛选；结果按文件分组，点击后会打开对应文章、滚动到原文位置并短暂高亮目标。
 - 鼠标移到任意标注上，可以直接编辑、开关原文高亮、复制“原文 + 标注”或删除标注；这些操作不要求先切回编辑模式。
 - 在阅读模式单击手写标注文字，或键盘聚焦后按 Enter / 空格，可遮罩或揭晓内容；双击或按 Shift+Enter 可编辑该条标注。
 - 设置中的“自测遮罩模式”会默认隐藏所有标注文字，逐条点击即可揭晓；关闭后恢复普通阅读状态。
 - 阅读文章时，面板会自动突出并跟随滚动到当前视口附近的标注。按 `⌘/Ctrl + Alt + ↑` 或 `⌘/Ctrl + Alt + ↓` 可跳到上一条或下一条标注，并在首尾循环。
-- 运行 `Crisp Annotations: Export annotations summary to clipboard`，可把当前文档的目标文字、颜色、方向和注释复制为 Markdown 清单。
+- 运行 `AI4Sensor: Export annotations summary to clipboard`，可把当前文档的目标文字、颜色、方向和注释复制为 Markdown 清单。
 - 标注中心会跟随 Markdown 文件的创建、编辑、重命名与删除增量更新。全库内容只在本地读取和索引，不会发送笔记内容。
 
 ## Markdown 语法
@@ -83,7 +78,7 @@ Adds hand-drawn arrows and handwritten-style notes to inline Markdown highlights
 
 ## 标注字体
 
-在 Obsidian → 设置 → Crisp Annotations → `Annotation font` 中可以选择：
+在 Obsidian → 设置 → AI4Sensor → `Annotation font` 中可以选择：
 
 - `Bundled handwriting`：使用插件自带的 Shantell Sans；中文自动回退到系统楷体。
 - `Follow body text`：跟随当前主题或 Obsidian 设置中的正文字体。
@@ -93,7 +88,7 @@ Adds hand-drawn arrows and handwritten-style notes to inline Markdown highlights
 
 ## 箭头与自定义颜色
 
-在 Obsidian → 设置 → Crisp Annotations 中可以统一调整所有标注的箭头：
+在 Obsidian → 设置 → AI4Sensor 中可以统一调整所有标注的箭头：
 
 - `Arrow style`：`Hand-drawn`、`Straight`、`Custom curve`、`Coiled spiral`、`Wavy line` 或 `Double line`。旋转样式会沿连接线绘制连续多圈，并向箭头方向逐渐展开。
 - `Arrow line`：`Solid` 或 `Dashed`；虚线只作用于连接线，箭头尖保持清晰。
@@ -101,11 +96,11 @@ Adds hand-drawn arrows and handwritten-style notes to inline Markdown highlights
 
 `Custom annotation color` 同时提供取色器和 `#RRGGBB` 输入框。要使用这个色号，可在添加或编辑标注时选择 `Custom`，也可以把 `Default color` 设置为 `Custom`。自定义色会用于箭头、连接线、手写标签和轻量高亮。
 
-`Color theme preset` 可整体切换 Classic Crisp、Morandi Muted、Kindle Paper 与 Cyberpunk Neon 四套调色板；每条标注保存的是语义颜色名称，之后切换主题无需改写 Markdown。
+`Color theme preset` 可整体切换 Classic、Morandi Muted、Kindle Paper 与 Cyberpunk Neon 四套调色板；每条标注保存的是语义颜色名称，之后切换主题无需改写 Markdown。
 
 ## 页边标注
 
-在 Obsidian → 设置 → Crisp Annotations → `Annotation layout` 中可以选择：
+在 Obsidian → 设置 → AI4Sensor → `Annotation layout` 中可以选择：
 
 - `Inline`：沿用正文附近的行内标注。
 - `Smart margins`：阅读模式有足够空白时，把标注自动分配到左右页边；带方向的标注优先遵循原方向，其余标注自动均衡。
@@ -140,4 +135,4 @@ Adds hand-drawn arrows and handwritten-style notes to inline Markdown highlights
 npm run check
 ```
 
-授权与第三方来源见 `LICENSE`、`THIRD_PARTY_NOTICES.md` 和 `assets/OFL.txt`。
+第三方来源与许可见 `LICENSE`、`THIRD_PARTY_NOTICES.md` 和 `assets/OFL.txt`。
